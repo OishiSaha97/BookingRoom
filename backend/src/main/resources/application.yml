@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: campusbook-basic
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  opening-hours:
+    days:
+      - MONDAY
+      - TUESDAY
+      - WEDNESDAY
+      - THURSDAY
+      - FRIDAY
+      - SATURDAY
+    start: "08:00"
+    end: "20:00"
+  booking:
+    min-duration-minutes: 30
+    max-duration-minutes: 240
+    max-days-ahead: 30
+    max-active-per-user: 3
+    cancel-cutoff-minutes: 60
+  upload:
+    dir: ./uploads
+    max-size-bytes: 2097152
+  jwt:
+    expiration-minutes: 120
+  cors:
+    allowed-origins:
+      - http://localhost:4200
+  admin:
+    full-name: CampusBook Admin
