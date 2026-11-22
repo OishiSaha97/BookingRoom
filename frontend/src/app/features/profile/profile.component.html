@@ -1,0 +1,98 @@
+<div class="page-container">
+  <h1>My Profile</h1>
+
+  @if (loadingProfile() && !authService.currentUser()) {
+    <div class="center-spinner">
+      <mat-spinner diameter="36" />
+    </div>
+  } @else {
+    <div class="profile-grid">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Account Details</mat-card-title>
+          <mat-card-subtitle>
+            {{ authService.currentUser()?.email }} &middot; Role: {{ authService.currentUser()?.role }}
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (profileError()) {
+            <div class="form-error-banner" role="alert">{{ profileError() }}</div>
+          }
+
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Full name</mat-label>
+              <input matInput type="text" formControlName="fullName" autocomplete="name" />
+              @if (profileForm.controls.fullName.hasError('required')) {
+                <mat-error>Full name is required</mat-error>
+              } @else if (profileForm.controls.fullName.hasError('minlength')) {
+                <mat-error>Full name must be at least 2 characters</mat-error>
+              }
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingProfile()">
+              @if (savingProfile()) {
+                Saving...
+              } @else {
+                Save name
+              }
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Change Password</mat-card-title>
+          <mat-card-subtitle>Enter your current password to set a new one</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (passwordError()) {
+            <div class="form-error-banner" role="alert">{{ passwordError() }}</div>
+          }
+
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Current password</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+              />
+              @if (passwordForm.controls.currentPassword.hasError('required')) {
+                <mat-error>Current password is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>New password</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+              />
+              <mat-hint>At least 8 characters</mat-hint>
+              @if (passwordForm.controls.newPassword.hasError('required')) {
+                <mat-error>New password is required</mat-error>
+              } @else if (passwordForm.controls.newPassword.hasError('minlength')) {
+                <mat-error>New password must be at least 8 characters</mat-error>
+              }
+            </mat-form-field>
+
+            <button mat-flat-button color="primary" type="submit" [disabled]="savingPassword()">
+              @if (savingPassword()) {
+                Updating...
+              } @else {
+                Update password
+              }
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

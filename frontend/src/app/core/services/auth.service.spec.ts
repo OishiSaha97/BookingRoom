@@ -1,0 +1,91 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { AuthResponse, User } from '../models/auth.model';
+import { AuthService } from './auth.service';
+
+describe('AuthService', () => {
+  let service: AuthService;
+  let httpMock: HttpTestingController;
+  let routerSpy: jasmine.SpyObj<Router>;
+
+  const sampleUser: User = {
+    id: 1,
+    email: 'user1@test.com',
+    fullName: 'Oishi Rahman',
+    role: 'USER',
+    enabled: true,
+    createdAt: '2026-11-16T10:00:00'
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    routerSpy.navigate.and.returnValue(Promise.resolve(true));
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: routerSpy }
+      ]
+    });
+
+    service = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('should store token and user in localStorage on login', () => {
+    const authResponse: AuthResponse = {
+      accessToken: 'jwt-abc-123',
+      tokenType: 'Bearer',
+      expiresInSeconds: 7200,
+      user: sampleUser
+    };
+
+    service.login({ email: 'user1@test.com', password: 'Password123!' }).subscribe((res) => {
+      expect(res.accessToken).toBe('jwt-abc-123');
+    });
+
+    const req = httpMock.expectOne('/api/auth/login');
+    expect(req.request.method).toBe('POST');
+    req.flush(authResponse);
+
+    expect(service.isAuthenticated()).toBeTrue();
+    expect(service.getToken()).toBe('jwt-abc-123');
+    expect(service.currentUser()?.email).toBe('user1@test.com');
+    expect(localStorage.getItem('campusbook_token')).toBe('jwt-abc-123');
+  });
+
+  it('should clear session and navigate to /login on logout', () => {
+    localStorage.setItem('campusbook_token', 'jwt-abc-123');
+    localStorage.setItem('campusbook_user', JSON.stringify(sampleUser));
+
+    service.logout();
+
+    expect(service.isAuthenticated()).toBeFalse();
+    expect(service.getToken()).toBeNull();
+    expect(localStorage.getItem('campusbook_token')).toBeNull();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('should update stored user on updateProfile', () => {
+    const updatedUser: User = { ...sampleUser, fullName: 'Updated Name' };
+
+    service.updateProfile({ fullName: 'Updated Name' }).subscribe((user) => {
+      expect(user.fullName).toBe('Updated Name');
+    });
+
+    const req = httpMock.expectOne('/api/users/me');
+    expect(req.request.method).toBe('PUT');
+    req.flush(updatedUser);
+
+    expect(service.currentUser()?.fullName).toBe('Updated Name');
+  });
+});

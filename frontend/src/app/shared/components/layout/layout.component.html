@@ -1,0 +1,61 @@
+<mat-toolbar color="primary" class="app-toolbar">
+  <a class="brand" routerLink="/dashboard">
+    <mat-icon aria-hidden="true">meeting_room</mat-icon>
+    <span>CampusBook</span>
+  </a>
+
+  @if (authService.isAuthenticated()) {
+    <nav class="nav-links desktop-only" aria-label="Main navigation">
+      <a mat-button routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
+      <a mat-button routerLink="/profile" routerLinkActive="active-link">Profile</a>
+    </nav>
+  }
+
+  <span class="spacer"></span>
+
+  @if (authService.isAuthenticated()) {
+    <div class="user-actions desktop-only">
+      <a mat-button routerLink="/profile" class="user-label">
+        <mat-icon aria-hidden="true">account_circle</mat-icon>
+        <span>{{ authService.currentUser()?.fullName }}</span>
+      </a>
+      <button mat-stroked-button class="logout-btn" type="button" (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Logout
+      </button>
+    </div>
+
+    <button
+      mat-icon-button
+      class="mobile-only"
+      type="button"
+      [matMenuTriggerFor]="mobileMenu"
+      aria-label="Open navigation menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+    <mat-menu #mobileMenu="matMenu">
+      <a mat-menu-item routerLink="/dashboard">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
+      <a mat-menu-item routerLink="/profile">
+        <mat-icon>person</mat-icon>
+        <span>Profile ({{ authService.currentUser()?.fullName }})</span>
+      </a>
+      <button mat-menu-item type="button" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  } @else {
+    <nav class="nav-links" aria-label="Authentication navigation">
+      <a mat-button routerLink="/login" routerLinkActive="active-link">Sign in</a>
+      <a mat-stroked-button class="logout-btn" routerLink="/register">Register</a>
+    </nav>
+  }
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>
