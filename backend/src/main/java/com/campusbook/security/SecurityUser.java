@@ -10,7 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 public class SecurityUser implements UserDetails {
 
-    private final Long id;
+    private final String id;
     private final String email;
     private final String password;
     private final Role role;
@@ -24,7 +24,7 @@ public class SecurityUser implements UserDetails {
         this.enabled = user.isEnabled();
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 

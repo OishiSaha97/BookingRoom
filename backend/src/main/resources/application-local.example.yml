@@ -2,11 +2,9 @@
 # NEVER commit application-local.yml to Git.
 
 spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/campusbook?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8
-    username: campus
-    password: choose-a-password
-    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    mongodb:
+      uri: mongodb+srv://<username>:<password>@<cluster>.mongodb.net/campusbook?retryWrites=true&w=majority
 
 app:
   jwt:

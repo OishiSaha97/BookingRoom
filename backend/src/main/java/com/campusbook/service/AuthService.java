@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -39,7 +38,6 @@ public class AuthService {
         this.clock = clock;
     }
 
-    @Transactional
     public UserResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
@@ -58,7 +56,6 @@ public class AuthService {
         return UserResponse.from(saved);
     }
 
-    @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail)

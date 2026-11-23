@@ -4,13 +4,9 @@ server:
 spring:
   application:
     name: campusbook-basic
-  jpa:
-    open-in-view: false
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        format_sql: false
+  data:
+    mongodb:
+      auto-index-creation: true
   servlet:
     multipart:
       max-file-size: 2MB

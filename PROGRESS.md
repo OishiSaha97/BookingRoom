@@ -101,6 +101,21 @@ Template:
 - Result: PASS
 - Notes: Installed portable Node 22.14.0 LTS into `nvm` directory and included Maven Wrapper 3.3.2 (Maven 3.9.9) in `backend/`. Copy `application-local.example.yml` to `application-local.yml` with your MySQL credentials before running locally with MySQL.
 
+### 2026-11-22 - Step 1 - Switch database from MySQL/JPA to MongoDB Atlas
+- Summary: Migrated persistence layer from Spring Data JPA (MySQL/H2) to Spring Data MongoDB (MongoDB Atlas for `local` profile; pure-Java in-memory `mongo-java-server` for automated tests) as requested by Oishi. Updated `User` document (`String` ObjectId, unique `email` index), `UserRepository`, `UserResponse`, `SecurityUser`, `AuthService`, `UserService`, tests, frontend `User.id` type, and `README.md`. Configured gitignored `application-local.yml` with MongoDB Atlas URI.
+- Impact note:
+  - Files changed: `backend/pom.xml`, `application.yml`, `application-local.example.yml`, `application-test.yml`, `User.java`, `UserRepository.java`, `UserResponse.java`, `SecurityUser.java`, `AuthService.java`, `UserService.java`, `InMemoryMongoTestConfig.java`, `AuthIntegrationTest.java`, `AuthServiceTest.java`, `UserServiceTest.java`, `JwtServiceTest.java`, `frontend/src/app/core/models/auth.model.ts`, `frontend/src/app/core/services/auth.service.spec.ts`, `README.md`, `PROGRESS.md`.
+  - Existing features affected: `F-INFRA-01`, `F-AUTH-01`, `F-AUTH-02`, `F-AUTH-03`, `F-AUTH-04`, `F-AUTH-05`.
+  - Tests updated: `InMemoryMongoTestConfig`, `AuthIntegrationTest`, `AuthServiceTest`, `UserServiceTest`, `JwtServiceTest`, `auth.service.spec.ts`.
+- Schema change (entity fields added/removed): yes — migrated from relational `users` table (Long ID) to MongoDB `users` collection (`String` ObjectId, unique index on `email`, fields `password_hash`, `full_name`, `role`, `enabled`, `created_at`).
+- Impacted existing features checked (IDs): `F-INFRA-01`, `F-INFRA-02`, `F-INFRA-03`, `F-AUTH-01`, `F-AUTH-02`, `F-AUTH-03`, `F-AUTH-04`, `F-AUTH-05`.
+- Automated tests run:
+  - Backend: `.\mvnw.cmd -B verify` -> PASS (20 tests run, 0 failures, 0 errors, 0 skipped).
+  - Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` -> PASS (14 of 14 SUCCESS); `npm run build` -> PASS.
+- Manual test needed: `testing.md` section 1 (S1-01 to S1-22 adapted for MongoDB `users` collection), section 6 (R-01 to R-04, R-15), section 7 (SEC-01, SEC-02, SEC-06).
+- Result: PASS
+- Notes: MongoDB Atlas credentials live ONLY in gitignored `backend/src/main/resources/application-local.yml`.
+
 ## 5. Manual test log (filled by Oishi)
 
 ```
@@ -129,6 +144,7 @@ Record every decision that is not in `requirements.md` (library choices, version
 | 2026-11-22 | Step 1 creates only `users` table (`rooms` in Step 2, `bookings` in Step 3) | Confirmed with developer to follow `AGENTS.md` Step 1 scope strictly (`testing.md` S1-01 lists all three tables cumulatively) |
 | 2026-11-22 | Disabled user login returns 403 (`ACCOUNT_DISABLED`); existing token on subsequent request returns 401 (`ACCOUNT_DISABLED`) | Clear message on login form without false session-timeout redirect; 401 on protected calls automatically logs out existing frontend sessions via `authInterceptor` |
 | 2026-11-22 | `POST /api/auth/register` returns 201 `UserResponse` (no password); `POST /api/auth/login` returns 200 `AuthResponse` with JWT + `UserResponse` | Separates registration and login cleanly per `FR-AUTH-1`, `FR-AUTH-2`, `S1-06`, `S1-09` |
+| 2026-11-22 | Switched database from MySQL/JPA to MongoDB Atlas (`spring-boot-starter-data-mongodb`) with `mongo-java-server` 1.46.0 for tests | Explicitly requested by developer; keeps zero-Docker local/CI automated tests via pure-Java in-memory MongoDB server |
 
 ## 8. New feature request template (after Step 5)
 

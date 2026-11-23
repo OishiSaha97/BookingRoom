@@ -59,13 +59,13 @@ class AuthServiceTest {
         when(passwordEncoder.encode("Secret123!")).thenReturn("$2a$10$encodedHash");
         when(userRepository.save(any(User.class))).thenAnswer(inv -> {
             User u = inv.getArgument(0);
-            u.setId(42L);
+            u.setId("user-42");
             return u;
         });
 
         UserResponse response = authService.register(request);
 
-        assertThat(response.id()).isEqualTo(42L);
+        assertThat(response.id()).isEqualTo("user-42");
         assertThat(response.email()).isEqualTo("user1@test.com");
         assertThat(response.fullName()).isEqualTo("Oishi Rahman");
         assertThat(response.role()).isEqualTo(Role.USER);
@@ -89,7 +89,7 @@ class AuthServiceTest {
     @Test
     void login_success_returnsJwtAndUser() {
         User user = new User("user1@test.com", "$2a$10$hash", "Oishi", Role.USER, true, LocalDateTime.now(FIXED_CLOCK));
-        user.setId(7L);
+        user.setId("user-7");
         when(userRepository.findByEmailIgnoreCase("user1@test.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("Secret123!", "$2a$10$hash")).thenReturn(true);
         when(jwtService.generateToken(user)).thenReturn("jwt-token-value");
@@ -100,7 +100,7 @@ class AuthServiceTest {
         assertThat(response.accessToken()).isEqualTo("jwt-token-value");
         assertThat(response.tokenType()).isEqualTo("Bearer");
         assertThat(response.expiresInSeconds()).isEqualTo(7200L);
-        assertThat(response.user().id()).isEqualTo(7L);
+        assertThat(response.user().id()).isEqualTo("user-7");
         assertThat(response.user().email()).isEqualTo("user1@test.com");
         assertThat(response.user().role()).isEqualTo(Role.USER);
     }

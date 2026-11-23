@@ -10,7 +10,6 @@ import com.campusbook.exception.ResourceNotFoundException;
 import com.campusbook.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
@@ -23,22 +22,19 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Transactional(readOnly = true)
-    public UserResponse getProfile(Long userId) {
+    public UserResponse getProfile(String userId) {
         User user = findUserOrThrow(userId);
         return UserResponse.from(user);
     }
 
-    @Transactional
-    public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
+    public UserResponse updateProfile(String userId, UpdateProfileRequest request) {
         User user = findUserOrThrow(userId);
         user.setFullName(request.fullName().trim());
         User saved = userRepository.save(user);
         return UserResponse.from(saved);
     }
 
-    @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest request) {
+    public void changePassword(String userId, ChangePasswordRequest request) {
         User user = findUserOrThrow(userId);
         if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
             throw new BusinessRuleException(ErrorCode.INVALID_CURRENT_PASSWORD, "Current password is incorrect");
@@ -47,7 +43,7 @@ public class UserService {
         userRepository.save(user);
     }
 
-    private User findUserOrThrow(Long userId) {
+    private User findUserOrThrow(String userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }

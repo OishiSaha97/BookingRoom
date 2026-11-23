@@ -1,7 +1,7 @@
 export type Role = 'USER' | 'ADMIN';
 
 export interface User {
-  id: number;
+  id: string;
   email: string;
   fullName: string;
   role: Role;

@@ -11,7 +11,7 @@ describe('AuthService', () => {
   let routerSpy: jasmine.SpyObj<Router>;
 
   const sampleUser: User = {
-    id: 1,
+    id: '6738a1b2c3d4e5f60708090a',
     email: 'user1@test.com',
     fullName: 'Oishi Rahman',
     role: 'USER',

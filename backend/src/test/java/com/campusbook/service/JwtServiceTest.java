@@ -33,14 +33,14 @@ class JwtServiceTest {
         JwtService jwtService = new JwtService(properties, issueClock);
 
         User user = new User("user1@test.com", "hash", "Oishi", Role.USER, true, LocalDateTime.of(2026, 11, 16, 10, 0));
-        user.setId(5L);
+        user.setId("user-5");
 
         String token = jwtService.generateToken(user);
 
         assertThat(jwtService.isTokenValid(token)).isTrue();
         Claims claims = jwtService.parseClaims(token);
         assertThat(claims.getSubject()).isEqualTo("user1@test.com");
-        assertThat(claims.get("uid", Long.class)).isEqualTo(5L);
+        assertThat(claims.get("uid", String.class)).isEqualTo("user-5");
         assertThat(claims.get("role", String.class)).isEqualTo("USER");
     }
 
@@ -53,7 +53,7 @@ class JwtServiceTest {
         JwtService verifier = new JwtService(properties, afterExpiryClock);
 
         User user = new User("user1@test.com", "hash", "Oishi", Role.USER, true, LocalDateTime.of(2026, 11, 16, 10, 0));
-        user.setId(5L);
+        user.setId("user-5");
 
         String token = issuer.generateToken(user);
 
@@ -66,7 +66,7 @@ class JwtServiceTest {
         JwtService jwtService = new JwtService(properties, clock);
 
         User user = new User("user1@test.com", "hash", "Oishi", Role.USER, true, LocalDateTime.of(2026, 11, 16, 10, 0));
-        user.setId(5L);
+        user.setId("user-5");
 
         String token = jwtService.generateToken(user);
         String[] parts = token.split("\\.");
