@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'dashboard'
+    redirectTo: 'rooms'
   },
   {
     path: 'login',
@@ -19,6 +20,24 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/register/register.component').then((m) => m.RegisterComponent)
+  },
+  {
+    path: 'rooms',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/rooms/room-list/room-list.component').then((m) => m.RoomListComponent)
+  },
+  {
+    path: 'rooms/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/rooms/room-detail/room-detail.component').then((m) => m.RoomDetailComponent)
+  },
+  {
+    path: 'admin/rooms',
+    canActivate: [authGuard, roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/admin/admin-rooms/admin-rooms.component').then((m) => m.AdminRoomsComponent)
   },
   {
     path: 'dashboard',
@@ -37,8 +56,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/forbidden/forbidden.component').then((m) => m.ForbiddenComponent)
   },
-  {
-    path: '**',
-    redirectTo: 'dashboard'
-  }
+  // wildcard moved to end
+  { path: 'my-bookings', canActivate: [authGuard], loadComponent: () => import('./features/rooms/my-bookings/my-bookings.component').then(m => m.MyBookingsComponent) },
+  { path: 'admin/dashboard', canActivate: [authGuard, roleGuard('ADMIN')], loadComponent: () => import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent) },
+  { path: 'admin/bookings', canActivate: [authGuard, roleGuard('ADMIN')], loadComponent: () => import('./features/admin/admin-bookings/admin-bookings.component').then(m => m.AdminBookingsComponent) },
+  { path: 'admin/users', canActivate: [authGuard, roleGuard('ADMIN')], loadComponent: () => import('./features/admin/admin-users/admin-users.component').then(m => m.AdminUsersComponent) },
+  { path: '**', loadComponent: () => import('./features/not-found/not-found.component').then(m => m.NotFoundComponent) }
 ];

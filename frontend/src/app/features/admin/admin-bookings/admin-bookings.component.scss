@@ -1,0 +1,75 @@
+.admin-bookings-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+  }
+
+  p {
+    margin: 0;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.filter-card {
+  margin-bottom: 16px;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 16px;
+  text-align: center;
+  gap: 12px;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: #fdecea;
+  color: #b71c1c;
+  margin-bottom: 16px;
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.bookings-table {
+  width: 100%;
+}
+
+.room-info,
+.time-info,
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-info {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

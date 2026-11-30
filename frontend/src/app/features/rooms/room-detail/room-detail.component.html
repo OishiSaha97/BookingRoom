@@ -1,0 +1,146 @@
+<div class="detail-container">
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p>Loading room details...</p>
+    </div>
+  }
+
+  @if (!loading() && errorMessage()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon class="error-icon">error_outline</mat-icon>
+        <h2>{{ errorMessage() }}</h2>
+        <p>The requested room could not be loaded or may be inactive.</p>
+        <a mat-stroked-button color="primary" routerLink="/rooms">
+          <mat-icon>arrow_back</mat-icon>
+          Back to Rooms
+        </a>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (!loading() && room(); as currentRoom) {
+    <div class="back-nav">
+      <a mat-button routerLink="/rooms">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Rooms
+      </a>
+      @if (authService.isAdmin()) {
+        <a mat-stroked-button color="primary" routerLink="/admin/rooms">
+          <mat-icon>settings</mat-icon>
+          Manage in Admin Panel
+        </a>
+      }
+    </div>
+
+    <div class="content-grid">
+      <!-- Left Column: Details & Photo -->
+      <div class="main-info">
+        <mat-card class="room-main-card">
+          <div class="hero-image-wrap">
+            @if (currentRoom.hasPhoto && currentRoom.photoUrl) {
+              <img [src]="currentRoom.photoUrl" [alt]="currentRoom.name" class="hero-photo" />
+            } @else {
+              <div class="placeholder-hero">
+                <mat-icon>{{ getTypeIcon(currentRoom.type) }}</mat-icon>
+                <span>No photo uploaded for this room</span>
+              </div>
+            }
+            <span class="type-tag">{{ formatType(currentRoom.type) }}</span>
+          </div>
+
+          <mat-card-header class="details-header">
+            <div>
+              <mat-card-title class="room-title">{{ currentRoom.name }}</mat-card-title>
+              <mat-card-subtitle class="room-location">
+                <mat-icon>location_on</mat-icon>
+                {{ currentRoom.building }}{{ currentRoom.floor ? ', Floor ' + currentRoom.floor : '' }}
+              </mat-card-subtitle>
+            </div>
+            @if (!currentRoom.active) {
+              <span class="inactive-badge">INACTIVE</span>
+            }
+          </mat-card-header>
+
+          <mat-card-content class="details-body">
+            <div class="highlights-row">
+              <div class="highlight-item">
+                <mat-icon>groups</mat-icon>
+                <div>
+                  <span class="label">Capacity</span>
+                  <span class="val">{{ currentRoom.capacity }} persons</span>
+                </div>
+              </div>
+
+              <div class="highlight-item">
+                <mat-icon>{{ currentRoom.requiresApproval ? 'verified' : 'bolt' }}</mat-icon>
+                <div>
+                  <span class="label">Approval</span>
+                  <span class="val">{{ currentRoom.requiresApproval ? 'Admin approval required' : 'Instant booking' }}</span>
+                </div>
+              </div>
+            </div>
+
+            @if (currentRoom.equipment) {
+              <div class="section-block">
+                <h3>Available Equipment</h3>
+                <div class="chips-container">
+                  @for (item of parseEquipment(currentRoom.equipment); track item) {
+                    <span class="chip-item">
+                      <mat-icon>check_circle</mat-icon>
+                      {{ item }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (currentRoom.description) {
+              <div class="section-block">
+                <h3>About This Room</h3>
+                <p class="description-text">{{ currentRoom.description }}</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Right Column: Booking Placeholder (Step 3) -->
+      <div class="side-booking">
+        <mat-card class="booking-placeholder-card">
+          <mat-card-header>
+            <mat-icon mat-card-avatar color="primary">event_available</mat-icon>
+            <mat-card-title>Reserve this Room</mat-card-title>
+            <mat-card-subtitle>Opening hours: Mon–Sat, 08:00–20:00</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="info-box">
+              <mat-icon>info</mat-icon>
+              <div>
+                <strong>Room Booking System</strong>
+                <p>Availability timeline and reservation booking slot selection will be activated in Step 3.</p>
+              </div>
+            </div>
+
+            <div class="spec-summary">
+              <div class="summary-line">
+                <span>Room Type</span>
+                <strong>{{ formatType(currentRoom.type) }}</strong>
+              </div>
+              <div class="summary-line">
+                <span>Max Attendees</span>
+                <strong>{{ currentRoom.capacity }}</strong>
+              </div>
+              <div class="summary-line">
+                <span>Confirmation</span>
+                <strong>{{ currentRoom.requiresApproval ? 'Admin Review' : 'Immediate' }}</strong>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  }
+</div>

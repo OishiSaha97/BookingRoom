@@ -6,6 +6,10 @@
 
   @if (authService.isAuthenticated()) {
     <nav class="nav-links desktop-only" aria-label="Main navigation">
+      <a mat-button routerLink="/rooms" routerLinkActive="active-link">Rooms</a>
+      @if (authService.isAdmin()) {
+        <a mat-button routerLink="/admin/rooms" routerLinkActive="active-link">Manage Rooms</a>
+      }
       <a mat-button routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
       <a mat-button routerLink="/profile" routerLinkActive="active-link">Profile</a>
     </nav>
@@ -35,6 +39,16 @@
       <mat-icon>menu</mat-icon>
     </button>
     <mat-menu #mobileMenu="matMenu">
+      <a mat-menu-item routerLink="/rooms">
+        <mat-icon>meeting_room</mat-icon>
+        <span>Rooms</span>
+      </a>
+      @if (authService.isAdmin()) {
+        <a mat-menu-item routerLink="/admin/rooms">
+          <mat-icon>settings</mat-icon>
+          <span>Manage Rooms</span>
+        </a>
+      }
       <a mat-menu-item routerLink="/dashboard">
         <mat-icon>dashboard</mat-icon>
         <span>Dashboard</span>

@@ -72,3 +72,35 @@ npm run build
 
 - Collections and unique indexes are managed automatically by Spring Data MongoDB (`auto-index-creation: true`).
 - JWT access tokens are stored in `localStorage` and valid for 2 hours without refresh tokens.
+
+## Architecture Overview
+
+```text
+Angular 19 Frontend (http://localhost:4200)
+   │  /api/* (proxied via proxy.conf.json, JWT Bearer interceptor)
+   ▼
+Spring Boot 3.4.5 REST API (http://localhost:8080)
+   ├── SecurityConfig + JwtAuthFilter (stateless JWT, BCrypt, RBAC: USER / ADMIN)
+   ├── Controllers -> Services (BookingValidator BR-1..BR-11, RoomService, AdminUserService)
+   └── Spring Data MongoDB -> MongoDB Atlas (or local mongo-java-server in tests)
+```
+
+## API Overview
+
+- **Auth & Profile**: `POST /api/auth/register`, `POST /api/auth/login`, `GET/PUT /api/users/me`, `PUT /api/users/me/password`
+- **Rooms**: `GET /api/rooms` (search/filter/sort/pagination), `GET /api/rooms/{id}`, `GET /api/rooms/{id}/availability`, `GET /api/rooms/{id}/photo`, plus Admin `POST/PUT/PATCH/DELETE` & photo upload
+- **Bookings & Dashboard**: `POST /api/bookings`, `GET /api/bookings/my`, `GET /api/bookings/{id}`, `PATCH /api/bookings/{id}/cancel`, `GET /api/dashboard/me`
+- **Admin**: `GET /api/admin/dashboard`, `GET /api/admin/bookings`, `PATCH /api/admin/bookings/{id}/approve`, `PATCH /api/admin/bookings/{id}/reject`, `GET /api/admin/users`, `PATCH /api/admin/users/{id}/enabled`
+
+Full interactive docs are available at `http://localhost:8080/swagger-ui.html` when the backend is running.
+
+## Coverage Report (JaCoCo)
+
+Running `./mvnw -B verify` generates a JaCoCo report at `backend/target/site/jacoco/index.html` and enforces at least 60% line coverage in `com.campusbook.service`.
+
+## Design Decisions & Limitations
+
+- **No Docker / No Flyway**: Runs directly with local JDK 21, Node 22, and MongoDB; automated backend tests run against pure-Java in-memory `mongo-java-server`.
+- **No refresh tokens**: Uses 2-hour stateless JWT access tokens.
+- **No distributed row locking**: Overlap checks run in `BookingValidator` against MongoDB queries.
+- **Next ideas**: Refresh tokens, email notifications on approval/rejection, recurring bookings, and ICS calendar export.

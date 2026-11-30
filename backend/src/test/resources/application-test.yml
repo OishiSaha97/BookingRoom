@@ -1,9 +1,11 @@
 spring:
   data:
     mongodb:
-      auto-index-creation: true
+      auto-index-creation: false
 
 app:
+  seed:
+    rooms: false
   jwt:
     secret: test-only-secret-key-for-campusbook-unit-and-integration-tests-256bit
     expiration-minutes: 120

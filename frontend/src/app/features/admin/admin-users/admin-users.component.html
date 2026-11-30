@@ -1,0 +1,86 @@
+<div class="admin-users-container">
+  <header class="page-header">
+    <h1>User Management</h1>
+    <p>View, search, enable, and disable user accounts</p>
+  </header>
+
+  <!-- Search Toolbar -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="toolbar-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search by email or name</mat-label>
+          <input matInput placeholder="Search..." [(ngModel)]="searchQuery" (ngModelChange)="onSearch()" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p>Loading users...</p>
+    </div>
+  }
+
+  @if (!loading() && users().length === 0) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">people</mat-icon>
+      <h3>No users found</h3>
+      <p>{{ searchQuery() ? 'No users match the search criteria.' : 'No users have been registered yet.' }}</p>
+    </div>
+  }
+
+  @if (!loading() && users().length > 0) {
+    <div class="table-card mat-elevation-z2">
+      <table mat-table [dataSource]="users()" class="users-table">
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>Email</th>
+          <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let user">{{ user.fullName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Role</th>
+          <td mat-cell *matCellDef="let user">
+            <span class="role-badge" [class]="'role-' + user.role.toLowerCase()">
+              {{ user.role }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="enabled">
+          <th mat-header-cell *matHeaderCellDef>Enabled</th>
+          <td mat-cell *matCellDef="let user">
+            <mat-slide-toggle
+              [checked]="user.enabled"
+              (change)="enableDisable(user.id, $event.checked)"
+              color="primary"
+              aria-label="Toggle user enabled"
+              [disabled]="user.role === 'ADMIN'"
+            ></mat-slide-toggle>
+            @if (user.role === 'ADMIN') {
+              <span class="admin-note">Admin cannot be disabled</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      <mat-paginator
+        [length]="totalElements()"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPageChange($event)"
+      ></mat-paginator>
+    </div>
+  }
+</div>

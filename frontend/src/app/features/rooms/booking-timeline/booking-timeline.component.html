@@ -1,0 +1,21 @@
+<div class="timeline" *ngIf="!loading">
+  <div class="date-picker">
+    <mat-form-field appearance="fill">
+      <mat-label>Date</mat-label>
+      <input matInput [matDatepicker]="picker" [(ngModel)]="date" (dateChange)="load()">
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+  </div>
+  <div class="slots" *ngIf="slots.length">
+    <mat-chip-list>
+      <mat-chip *ngFor="let slot of slots" [disabled]="!slot.available" (click)="slot.available && $event.stopPropagation()">
+        {{slot.start}} – {{slot.end}} <span *ngIf="!slot.available">(booked)</span>
+      </mat-chip>
+    </mat-chip-list>
+  </div>
+  <div *ngIf="!slots.length && !loading">No slots available for this day.</div>
+</div>
+<div *ngIf="loading" class="loading-spinner">
+  <mat-spinner diameter="40"></mat-spinner>
+</div>

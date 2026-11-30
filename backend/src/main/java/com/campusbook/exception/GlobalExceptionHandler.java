@@ -107,7 +107,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> handlePayloadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        return build(HttpStatus.PAYLOAD_TOO_LARGE, ErrorCode.PAYLOAD_TOO_LARGE, "Uploaded file exceeds maximum allowed size", request, List.of());
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, ErrorCode.FILE_TOO_LARGE, "Uploaded file exceeds the 2 MB maximum size limit", request, List.of());
+    }
+
+    @ExceptionHandler(PayloadTooLargeException.class)
+    public ResponseEntity<ApiError> handleCustomPayloadTooLarge(PayloadTooLargeException ex, HttpServletRequest request) {
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, ex.getErrorCode(), ex.getMessage(), request, List.of());
+    }
+
+    @ExceptionHandler(UnsupportedMediaTypeException.class)
+    public ResponseEntity<ApiError> handleCustomUnsupportedMediaType(UnsupportedMediaTypeException ex, HttpServletRequest request) {
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ex.getErrorCode(), ex.getMessage(), request, List.of());
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

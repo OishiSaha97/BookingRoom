@@ -1,0 +1,64 @@
+<div class="admin-dashboard-container">
+  <header class="page-header">
+    <h1>Admin Dashboard</h1>
+    <p>Overview of campus room bookings and activity</p>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p>Loading dashboard...</p>
+    </div>
+  }
+
+  @if (!loading() && stats(); as s) {
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon">pending_actions</mat-icon>
+        <div class="stat-content">
+          <span class="stat-label">Pending Requests</span>
+          <strong class="stat-value">{{ s.pendingBookings }}</strong>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon">event_available</mat-icon>
+        <div class="stat-content">
+          <span class="stat-label">Today's Bookings</span>
+          <strong class="stat-value">{{ s.todayBookings }}</strong>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon">meeting_room</mat-icon>
+        <div class="stat-content">
+          <span class="stat-label">Total Rooms</span>
+          <strong class="stat-value">{{ s.totalRooms }}</strong>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon">group</mat-icon>
+        <div class="stat-content">
+          <span class="stat-label">Total Users</span>
+          <strong class="stat-value">{{ s.totalUsers }}</strong>
+        </div>
+      </mat-card>
+    </div>
+  }
+
+  <div class="quick-actions">
+    <a mat-flat-button color="primary" routerLink="/admin/bookings">
+      <mat-icon>event_note</mat-icon>
+      Manage Bookings
+    </a>
+    <a mat-flat-button color="primary" routerLink="/admin/rooms">
+      <mat-icon>meeting_room</mat-icon>
+      Manage Rooms
+    </a>
+    <a mat-flat-button color="primary" routerLink="/admin/users">
+      <mat-icon>people</mat-icon>
+      Manage Users
+    </a>
+  </div>
+</div>

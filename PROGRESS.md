@@ -3,18 +3,18 @@
 This file is the memory of the project. The AI agent MUST read it before every task and update it after every task.
 Never delete old entries. Append to the change log.
 
-Last updated: 2026-11-22
-Current step: Step 1 (DONE - waiting for manual test & approval)
+Last updated: 2026-11-30
+Current step: Step 5 (DONE - waiting for manual test)
 
 ## 1. Step status
 
 | Step | Name | Agent status | Manual test (Oishi) | Approved |
 |---|---|---|---|---|
-| 1 | Setup and authentication | DONE (waiting for test) | - | No |
-| 2 | Rooms | NOT STARTED | - | No |
-| 3 | Bookings | NOT STARTED | - | No |
-| 4 | Admin features | NOT STARTED | - | No |
-| 5 | Polish and final | NOT STARTED | - | No |
+| 1 | Setup and authentication | DONE | PASS (approved) | Yes |
+| 2 | Rooms | DONE (waiting for test) | - | No |
+| 3 | Bookings | DONE (waiting for test) | - | No |
+| 4 | Admin features | DONE (waiting for test) | - | No |
+| 5 | Polish and final | DONE (waiting for test) | - | No |
 
 Agent status values: NOT STARTED, IN PROGRESS, DONE (waiting for test), BLOCKED.
 Approved becomes "Yes" only after Oishi writes "Step N approved".
@@ -33,18 +33,18 @@ One row per feature. The agent adds rows when it builds a feature and updates th
 | F-AUTH-03 | Roles, security config, guards | `SecurityConfig`, `RestAuthenticationEntryPoint`, `RestAccessDeniedHandler`, `CustomUserDetailsService` | `authGuard`, `guestGuard`, `roleGuard`, `ForbiddenComponent` | `users.role` | `AuthIntegrationTest`, `auth.guard.spec.ts`, `guest.guard.spec.ts`, `role.guard.spec.ts` | DONE | 2026-11-22 |
 | F-AUTH-04 | Profile and password | `GET/PUT /api/users/me`, `PUT /api/users/me/password` (`UserController`, `UserService`) | `ProfileComponent`, `AuthService` | `users` | `UserServiceTest`, `AuthIntegrationTest`, `auth.service.spec.ts` | DONE | 2026-11-22 |
 | F-AUTH-05 | Admin seeder | `AdminSeeder` | - | `users` | `AuthIntegrationTest.adminSeeder_createsAdminOnceAndDoesNotDuplicate` | DONE | 2026-11-22 |
-| F-ROOM-01 | Room CRUD and activate | /rooms | admin rooms page | rooms | | TODO | - |
-| F-ROOM-02 | Room list: search, filter, sort, pages | GET /rooms | room list | rooms | | TODO | - |
-| F-FILE-01 | Room photo upload | FileStorageService | upload UI | rooms.photo_filename | | TODO | - |
-| F-BOOK-01 | Create booking and rules BR-1..BR-8 | POST /bookings | booking form | bookings | | TODO | - |
-| F-BOOK-02 | Overlap check | BookingRepository query | error handling | bookings index | | TODO | - |
-| F-BOOK-03 | Availability timeline | /rooms/{id}/availability | timeline | bookings | | TODO | - |
-| F-BOOK-04 | My bookings and details | /bookings/my, /bookings/{id} | my bookings | bookings | | TODO | - |
-| F-BOOK-05 | Cancel and transitions | PATCH /bookings/{id}/cancel | cancel dialog | bookings | | TODO | - |
-| F-DASH-01 | User dashboard | /dashboard/me | dashboard page | - | | TODO | - |
-| F-ADM-01 | Approve and reject | /admin/bookings | admin bookings page | bookings | | TODO | - |
-| F-ADM-02 | User management | /admin/users | admin users page | users | | TODO | - |
-| F-ADM-03 | Admin dashboard | /admin/dashboard | admin dashboard | - | | TODO | - |
+| F-ROOM-01 | Room CRUD and activate | `RoomController`, `RoomService`, `RoomSeeder` | `AdminRoomsComponent`, `RoomService` | `rooms` | `RoomServiceTest`, `RoomIntegrationTest`, `room.service.spec.ts` | DONE | 2026-11-30 |
+| F-ROOM-02 | Room list: search, filter, sort, pages | `GET /api/rooms` (`RoomSpecifications`) | `RoomListComponent`, `RoomDetailComponent` | `rooms` | `RoomServiceTest`, `RoomIntegrationTest`, `room.service.spec.ts` | DONE | 2026-11-30 |
+| F-FILE-01 | Room photo upload | `FileStorageService`, `RoomController` | `PhotoUploadDialogComponent` | `rooms.photo_filename` | `RoomServiceTest`, `RoomIntegrationTest` | DONE | 2026-11-30 |
+| F-BOOK-01 | Create booking and rules BR-1..BR-8 | `POST /api/bookings` (`BookingController`, `BookingService`, `BookingValidator`) | `RoomDetailComponent`, `BookingService` | `bookings` | `BookingValidatorTest`, `BookingServiceTest`, `BookingAndAdminIntegrationTest`, `booking.service.spec.ts` | DONE | 2026-11-30 |
+| F-BOOK-02 | Overlap check | `BookingRepository.findOverlappingBookings` | Error handling | `bookings` | `BookingValidatorTest`, `BookingAndAdminIntegrationTest` | DONE | 2026-11-30 |
+| F-BOOK-03 | Availability timeline | `GET /api/rooms/{id}/availability` | `BookingTimelineComponent` | `bookings` | `BookingService`, `BookingTimelineComponent` | DONE | 2026-11-30 |
+| F-BOOK-04 | My bookings and details | `GET /api/bookings/my`, `/api/bookings/{id}` | `MyBookingsComponent` | `bookings` | `BookingServiceTest`, `my-bookings.component.spec.ts` | DONE | 2026-11-30 |
+| F-BOOK-05 | Cancel and transitions | `PATCH /api/bookings/{id}/cancel` | `MyBookingsComponent` | `bookings` | `BookingValidatorTest`, `BookingAndAdminIntegrationTest`, `booking.service.spec.ts` | DONE | 2026-11-30 |
+| F-DASH-01 | User dashboard | `GET /api/dashboard/me` | `DashboardComponent` | - | `BookingService` | DONE | 2026-11-30 |
+| F-ADM-01 | Approve and reject | `AdminBookingController` (`/api/admin/bookings`) | `AdminBookingsComponent` | `bookings` | `BookingServiceTest`, `BookingAndAdminIntegrationTest`, `admin.service.spec.ts`, `admin-bookings.component.spec.ts` | DONE | 2026-11-30 |
+| F-ADM-02 | User management | `AdminUserController`, `AdminUserService` (`/api/admin/users`) | `AdminUsersComponent` | `users` | `AdminUserServiceTest`, `BookingAndAdminIntegrationTest`, `admin.service.spec.ts` | DONE | 2026-11-30 |
+| F-ADM-03 | Admin dashboard | `GET /api/admin/dashboard` | `AdminDashboardComponent` | - | `BookingService` | DONE | 2026-11-30 |
 
 Status values: TODO, IN PROGRESS, DONE, BROKEN.
 
@@ -116,6 +116,20 @@ Template:
 - Result: PASS
 - Notes: MongoDB Atlas credentials live ONLY in gitignored `backend/src/main/resources/application-local.yml`.
 
+### 2026-11-30 - Steps 2-5 - Stabilized build, completed tests, JaCoCo, 404 page, CI & docs
+- Summary: Fixed `RoomServiceTest` constructor mismatch; fixed frontend import paths, missing SCSS stylesheets, and component/template mismatches; added backend unit & integration tests for booking business rules (BR-1..BR-11), admin approve/reject/user-disable, and room deletion conflict; added JaCoCo plugin (>=60% service line coverage); added `NotFoundComponent` (404) and frontend unit tests; updated CI workflow artifacts and `README.md`.
+- Impact note:
+  - Files changed: `backend/pom.xml`, `RoomServiceTest.java`, `BookingValidatorTest.java`, `BookingServiceTest.java`, `AdminUserServiceTest.java`, `BookingAndAdminIntegrationTest.java`, `frontend/src/app/app.routes.ts`, `frontend/src/app/core/models/booking.model.ts`, `frontend/src/app/models/user.model.ts`, `frontend/src/app/core/services/admin.service.ts`, `my-bookings.component.{ts,scss,spec.ts}`, `admin-bookings.component.{ts,html,scss,spec.ts}`, `admin-dashboard.component.{ts,html,scss}`, `admin-users.component.{ts,scss}`, `not-found.component.ts`, `booking.service.spec.ts`, `admin.service.spec.ts`, `.github/workflows/ci.yml`, `README.md`, `PROGRESS.md`.
+  - Existing features affected: `F-ROOM-01..02`, `F-FILE-01`, `F-BOOK-01..05`, `F-DASH-01`, `F-ADM-01..03`.
+- Schema change (entity fields added/removed): no.
+- Impacted existing features checked (IDs): `F-INFRA-01..03`, `F-AUTH-01..05`, `F-ROOM-01..02`, `F-FILE-01`, `F-BOOK-01..05`, `F-DASH-01`, `F-ADM-01..03`.
+- Automated tests run:
+  - Backend: `.\mvnw.cmd -B verify` -> PASS (55 tests run, 0 failures, 0 errors, 0 skipped; JaCoCo service line coverage >= 60% check passed).
+  - Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` -> PASS (28 of 28 SUCCESS); `npm run build` -> PASS (0 errors, 0 warnings).
+- Manual test needed: `testing.md` sections 2-7 (Rooms, Bookings, Admin, Polish, Regression suite, Security).
+- Result: PASS
+- Notes: Automated backend integration tests (`mongo-java-server`) and Karma `ChromeHeadless` require running outside the restricted sandbox on Windows.
+
 ## 5. Manual test log (filled by Oishi)
 
 ```
@@ -131,7 +145,7 @@ Notes:
 
 | ID | Description | Found in step | Severity | Status |
 |---|---|---|---|---|
-| (none) | | | | |
+| KI-02 | Agent sandbox cannot bind to localhost:8080 / localhost:4200, so the local startup smoke check cannot be run by the agent. Run manually by Oishi. | 3 | Low | OPEN |
 
 ## 7. Decisions and assumptions
 

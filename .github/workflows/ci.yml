@@ -27,6 +27,15 @@ jobs:
       - name: Run Maven verify
         run: mvn -B verify
 
+      - name: Upload backend test & JaCoCo reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/site/jacoco/
+
   frontend:
     name: Frontend (Node 22 + Angular)
     runs-on: ubuntu-latest

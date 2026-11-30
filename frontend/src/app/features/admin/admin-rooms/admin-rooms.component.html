@@ -1,0 +1,187 @@
+<div class="admin-rooms-container">
+  <header class="page-header">
+    <div>
+      <h1>Room Management</h1>
+      <p>Create, update, activate/deactivate, and manage campus rooms</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      Add Room
+    </button>
+  </header>
+
+  <!-- Filter Toolbar -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="toolbar-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Filter rooms or buildings</mat-label>
+          <input matInput placeholder="Search..." [formControl]="searchControl" />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Room Type</mat-label>
+          <mat-select [formControl]="typeControl">
+            <mat-option value="">All Types</mat-option>
+            <mat-option value="LECTURE_ROOM">Lecture Room</mat-option>
+            <mat-option value="LAB">Lab</mat-option>
+            <mat-option value="MEETING_ROOM">Meeting Room</mat-option>
+            <mat-option value="STUDY_ROOM">Study Room</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select [formControl]="activeControl">
+            <mat-option [value]="null">All Statuses</mat-option>
+            <mat-option [value]="true">Active Only</mat-option>
+            <mat-option [value]="false">Inactive Only</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p>Loading rooms catalog...</p>
+    </div>
+  }
+
+  @if (!loading() && errorMessage()) {
+    <div class="error-banner">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage() }}</span>
+      <button mat-button color="primary" (click)="loadRooms()">Retry</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && rooms().length === 0) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">meeting_room</mat-icon>
+      <h3>No rooms found</h3>
+      <p>No rooms match the selected criteria, or none have been created yet.</p>
+      <button mat-flat-button color="primary" (click)="openCreateDialog()">Create First Room</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && rooms().length > 0) {
+    <div class="table-card mat-elevation-z2">
+      <table mat-table [dataSource]="rooms()" class="rooms-table">
+        <!-- Photo Column -->
+        <ng-container matColumnDef="photo">
+          <th mat-header-cell *matHeaderCellDef>Photo</th>
+          <td mat-cell *matCellDef="let room">
+            @if (room.hasPhoto && room.photoUrl) {
+              <img [src]="room.photoUrl" [alt]="room.name" class="table-thumb" />
+            } @else {
+              <div class="placeholder-cell">
+                <mat-icon>image_not_supported</mat-icon>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name & Location</th>
+          <td mat-cell *matCellDef="let room">
+            <div class="room-title-cell">
+              <strong>{{ room.name }}</strong>
+              <span class="sub-location">
+                {{ room.building }}{{ room.floor ? ' (Floor ' + room.floor + ')' : '' }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let room">
+            <span class="type-pill">{{ formatType(room.type) }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Capacity Column -->
+        <ng-container matColumnDef="capacity">
+          <th mat-header-cell *matHeaderCellDef>Capacity</th>
+          <td mat-cell *matCellDef="let room">
+            <strong>{{ room.capacity }}</strong> seats
+          </td>
+        </ng-container>
+
+        <!-- Approval Column -->
+        <ng-container matColumnDef="approval">
+          <th mat-header-cell *matHeaderCellDef>Approval</th>
+          <td mat-cell *matCellDef="let room">
+            @if (room.requiresApproval) {
+              <span class="badge-pending">Admin Review</span>
+            } @else {
+              <span class="badge-instant">Instant</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Active Toggle Column -->
+        <ng-container matColumnDef="active">
+          <th mat-header-cell *matHeaderCellDef>Active</th>
+          <td mat-cell *matCellDef="let room">
+            <mat-slide-toggle
+              [checked]="room.active"
+              (change)="toggleActive(room, $event.checked)"
+              color="primary"
+              aria-label="Toggle active status"
+            ></mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef align="right">Actions</th>
+          <td mat-cell *matCellDef="let room" align="right">
+            <button
+              mat-icon-button
+              type="button"
+              (click)="openPhotoDialog(room)"
+              title="Upload photo"
+              color="primary"
+            >
+              <mat-icon>photo_camera</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="openEditDialog(room)"
+              title="Edit room"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="confirmDelete(room)"
+              title="Delete room"
+              color="warn"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" [class.inactive-row]="!row.active"></tr>
+      </table>
+
+      <mat-paginator
+        [length]="totalElements()"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPageChange($event)"
+      ></mat-paginator>
+    </div>
+  }
+</div>
