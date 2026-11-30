@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CampusBook Basic
 
 A room booking system where students find a free room, book a time slot, and an admin approves the request.
@@ -104,3 +105,6 @@ Running `./mvnw -B verify` generates a JaCoCo report at `backend/target/site/jac
 - **No refresh tokens**: Uses 2-hour stateless JWT access tokens.
 - **No distributed row locking**: Overlap checks run in `BookingValidator` against MongoDB queries.
 - **Next ideas**: Refresh tokens, email notifications on approval/rejection, recurring bookings, and ICS calendar export.
+=======
+# BookingRoom
+>>>>>>> 60087108cccd51c432bcdae341ee5108a6697a4f
