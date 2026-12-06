@@ -99,9 +99,21 @@ Full interactive docs are available at `http://localhost:8080/swagger-ui.html` w
 
 Running `./mvnw -B verify` generates a JaCoCo report at `backend/target/site/jacoco/index.html` and enforces at least 60% line coverage in `com.campusbook.service`.
 
+## Deploy to Render
+
+This repository includes a `render.yaml` Blueprint and `backend/Dockerfile` for deploying to Render:
+
+1. Push the repository to GitHub (without `application-local.yml`).
+2. In the Render Dashboard, choose **New + -> Blueprint** and connect your repository.
+3. Fill in the prompted environment variables on `campusbook-backend`:
+   - `SPRING_DATA_MONGODB_URI`: your MongoDB Atlas connection string
+   - `APP_ADMIN_PASSWORD`: initial admin password
+   - `APP_CORS_ALLOWED_ORIGINS_0`: your Render frontend URL (e.g. `https://campusbook-frontend.onrender.com`)
+4. If Render assigns a custom suffix to your backend URL, update the `/api/*` rewrite destination on `campusbook-frontend` (in `render.yaml` or Render **Redirects/Rewrites**).
+
 ## Design Decisions & Limitations
 
-- **No Docker / No Flyway**: Runs directly with local JDK 21, Node 22, and MongoDB; automated backend tests run against pure-Java in-memory `mongo-java-server`.
+- **No Flyway (Docker for Render)**: Local development runs directly with JDK 21, Node 22, and MongoDB; `backend/Dockerfile` + `render.yaml` are provided for Render deployment. Automated backend tests run against pure-Java in-memory `mongo-java-server`.
 - **No refresh tokens**: Uses 2-hour stateless JWT access tokens.
 - **No distributed row locking**: Overlap checks run in `BookingValidator` against MongoDB queries.
 - **Next ideas**: Refresh tokens, email notifications on approval/rejection, recurring bookings, and ICS calendar export.

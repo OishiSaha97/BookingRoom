@@ -1,7 +1,7 @@
 # AGENTS.md - Instructions for the AI coding agent (Antigravity)
 
 You are building **CampusBook Basic**, a room booking system, with Spring Boot (backend), Angular (frontend), and MySQL.
-**Do not use Docker. Do not use Flyway.** The developer runs everything locally.
+**Do not use Flyway.** Docker is allowed for Render deployment; local development runs directly on your machine.
 The developer is Oishi. She tests manually after every step. Follow these instructions exactly.
 
 ## 1. Source-of-truth files (read before every task)
@@ -21,7 +21,7 @@ If a requirement is unclear or two files disagree, STOP and ask. Do not guess.
 2. Do exactly the scope of the current step. No extra features, and no refactors of finished steps unless fixing a bug.
 3. Before writing code for a step or a new feature, do the **Pre-change check** (section 4).
 4. After finishing, do the **Post-change check** (section 5) and update `PROGRESS.md`.
-5. No Docker files and no Flyway. Schema is created by Hibernate (`ddl-auto=update`); demo data is loaded by `data.sql` or a runner and must not duplicate on restart.
+5. No Flyway. Docker is allowed for Render deployment (`backend/Dockerfile` + `render.yaml`). Demo data is loaded by `data.sql` or a runner and must not duplicate on restart.
 6. Never commit secrets. `application-local.yml` is in `.gitignore`; commit only `application-local.example.yml`.
 7. Never return entities from controllers. Use DTOs.
 8. Never disable tests or loosen assertions to make them pass. Fix the code.

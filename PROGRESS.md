@@ -130,6 +130,19 @@ Template:
 - Result: PASS
 - Notes: Automated backend integration tests (`mongo-java-server`) and Karma `ChromeHeadless` require running outside the restricted sandbox on Windows.
 
+### 2026-12-05 - Render Docker deployment configuration
+- Summary: Updated `AGENTS.md` to allow Docker for Render deployment, configured `server.port: ${PORT:8080}` in `application.yml`, added `backend/Dockerfile`, `backend/.dockerignore`, `render.yaml` Blueprint (backend Docker web service + frontend static site with `/api/*` and SPA rewrites), and Render deployment instructions in `README.md`.
+- Impact note:
+  - Files changed: `AGENTS.md`, `backend/src/main/resources/application.yml`, `backend/Dockerfile`, `backend/.dockerignore`, `render.yaml`, `README.md`, `PROGRESS.md`.
+  - Existing features affected: `F-INFRA-01` (configuration/deployment).
+- Schema change (entity fields added/removed): no.
+- Impacted existing features checked (IDs): `F-INFRA-01..03`, `F-AUTH-01..05`, `F-ROOM-01..02`, `F-BOOK-01..05`, `F-ADM-01..03`.
+- Automated tests run:
+  - Backend: `.\mvnw.cmd -B verify` -> PASS (55 tests run, 0 failures, 0 errors, 0 skipped).
+- Manual test needed: Deploy via Render Blueprint (`render.yaml`) and verify `/actuator/health` and UI login/booking flows.
+- Result: PASS
+- Notes: Docker is not run locally in the sandbox; Render builds `backend/Dockerfile` on deploy.
+
 ## 5. Manual test log (filled by Oishi)
 
 ```
