@@ -105,6 +105,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getErrorCode(), ex.getMessage(), request, List.of());
     }
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ApiError> handleTooManyRequests(TooManyRequestsException ex, HttpServletRequest request) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, ex.getErrorCode(), ex.getMessage(), request, List.of());
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> handlePayloadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
         return build(HttpStatus.PAYLOAD_TOO_LARGE, ErrorCode.FILE_TOO_LARGE, "Uploaded file exceeds the 2 MB maximum size limit", request, List.of());

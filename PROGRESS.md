@@ -143,6 +143,20 @@ Template:
 - Result: PASS
 - Notes: Docker is not run locally in the sandbox; Render builds `backend/Dockerfile` on deploy.
 
+### 2026-12-07 - Security-question Forgot Password with 15m reset token and 1h ban
+- Summary: Added security-question password recovery without an email server. Users pick at least 2 (up to 5) security questions from a 20-question safe list or write custom questions during registration. Forgot Password fetches the user's questions in random order, verifies an answer to issue a 15-minute one-time reset token, and enforces a 1-hour ban after 5 failed attempts within 5 minutes.
+- Impact note:
+  - Files changed: `User.java`, `SecurityQuestionEntry.java`, `RegisterRequest.java`, `ForgotPasswordQuestionRequest.java`, `VerifySecurityAnswerRequest.java`, `ResetPasswordRequest.java`, `SecurityQuestionResponse.java`, `ResetTokenResponse.java`, `ErrorCode.java`, `TooManyRequestsException.java`, `GlobalExceptionHandler.java`, `SecurityConfig.java`, `AuthService.java`, `AuthController.java`, `AuthServiceTest.java`, `AuthIntegrationTest.java`, `auth.model.ts`, `auth.service.ts`, `error-message.service.ts`, `register.component.{ts,html}`, `forgot-password.component.{ts,html}`, `login.component.html`, `app.routes.ts`, `auth.service.spec.ts`, `PROGRESS.md`.
+  - Existing features affected: `F-AUTH-01` (Register), `F-AUTH-02` (Login), `F-AUTH-03` (SecurityConfig), `F-INFRA-02` (ErrorCode/GlobalExceptionHandler).
+- Schema change (entity fields added/removed): yes — added optional `security_questions`, `reset_attempt_window_start`, `reset_attempt_count`, `reset_banned_until`, `reset_token_hash`, `reset_token_expires_at` fields on `users` MongoDB documents (backward compatible with existing users).
+- Impacted existing features checked (IDs): `F-INFRA-01..03`, `F-AUTH-01..05`.
+- Automated tests run:
+  - Backend: `.\mvnw.cmd -B verify` -> PASS (59 tests run, 0 failures, 0 errors, 0 skipped; JaCoCo check passed).
+  - Frontend: `npm run build` -> PASS; `npm test -- --watch=false --browsers=ChromeHeadless` -> PASS (29 of 29 SUCCESS).
+- Manual test needed: Register with >= 2 security questions, test Forgot Password (random order, wrong-answer 1-hour ban after 5 failures in 5 minutes, valid reset -> login).
+- Result: PASS
+- Notes: Push changes to GitHub (`git push origin main`) so Render automatically redeploys both services.
+
 ## 5. Manual test log (filled by Oishi)
 
 ```

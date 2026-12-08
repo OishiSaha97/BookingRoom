@@ -48,6 +48,60 @@
           }
         </mat-form-field>
 
+        <div formArrayName="securityQuestions">
+          <p class="section-hint"><strong>Security Questions</strong> (pick at least 2 for password recovery)</p>
+          @for (group of questionsArray.controls; track $index) {
+            <div [formGroupName]="$index" class="question-block">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Security question {{ $index + 1 }}</mat-label>
+                <mat-select formControlName="selectedQuestion" (selectionChange)="onQuestionSelect($index)">
+                  @for (q of securityQuestions; track q) {
+                    <mat-option [value]="q">{{ q }}</mat-option>
+                  }
+                  <mat-option [value]="customOption">Write my own custom question...</mat-option>
+                </mat-select>
+                @if (group.get('selectedQuestion')?.hasError('required')) {
+                  <mat-error>Please select a security question</mat-error>
+                }
+              </mat-form-field>
+
+              @if (group.get('selectedQuestion')?.value === customOption) {
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Custom question {{ $index + 1 }}</mat-label>
+                  <input matInput type="text" formControlName="customQuestion" />
+                  @if (group.get('customQuestion')?.hasError('required')) {
+                    <mat-error>Custom question is required</mat-error>
+                  } @else if (group.get('customQuestion')?.hasError('minlength')) {
+                    <mat-error>Question must be at least 5 characters</mat-error>
+                  }
+                </mat-form-field>
+              }
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Answer {{ $index + 1 }}</mat-label>
+                <input matInput type="text" formControlName="answer" autocomplete="off" />
+                @if (group.get('answer')?.hasError('required')) {
+                  <mat-error>Security answer is required</mat-error>
+                } @else if (group.get('answer')?.hasError('minlength')) {
+                  <mat-error>Answer must be at least 2 characters</mat-error>
+                }
+              </mat-form-field>
+
+              @if (questionsArray.length > 2) {
+                <button mat-button type="button" color="warn" (click)="removeQuestion($index)">
+                  Remove question {{ $index + 1 }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (questionsArray.length < 5) {
+            <button mat-stroked-button type="button" class="full-width" (click)="addQuestion()">
+              + Add another security question (optional)
+            </button>
+          }
+        </div>
+
         <button
           mat-flat-button
           color="primary"

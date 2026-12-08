@@ -6,11 +6,16 @@ import { environment } from '../../../environments/environment';
 import {
   AuthResponse,
   ChangePasswordRequest,
+  ForgotPasswordQuestionRequest,
   LoginRequest,
   RegisterRequest,
+  ResetPasswordRequest,
+  ResetTokenResponse,
   Role,
+  SecurityQuestionResponse,
   UpdateProfileRequest,
-  User
+  User,
+  VerifySecurityAnswerRequest
 } from '../models/auth.model';
 
 const TOKEN_STORAGE_KEY = 'campusbook_token';
@@ -59,6 +64,18 @@ export class AuthService {
 
   changePassword(payload: ChangePasswordRequest): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/users/me/password`, payload);
+  }
+
+  getSecurityQuestion(payload: ForgotPasswordQuestionRequest): Observable<SecurityQuestionResponse> {
+    return this.http.post<SecurityQuestionResponse>(`${this.apiUrl}/auth/forgot-password/question`, payload);
+  }
+
+  verifySecurityAnswer(payload: VerifySecurityAnswerRequest): Observable<ResetTokenResponse> {
+    return this.http.post<ResetTokenResponse>(`${this.apiUrl}/auth/forgot-password/verify`, payload);
+  }
+
+  resetPassword(payload: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/forgot-password/reset`, payload);
   }
 
   getToken(): string | null {

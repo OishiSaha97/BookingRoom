@@ -234,4 +234,116 @@ class AuthIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").value("ACCOUNT_DISABLED"));
     }
+
+    @Test
+    void forgotPassword_securityQuestion_rateLimitAndResetFlow() throws Exception {
+        String email = "reset." + System.nanoTime() + "@campusbook.test";
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "fullName": "Reset User",
+                                  "password": "Password123!",
+                                  "securityQuestions": [
+                                    { "question": "What was the name of your first pet?", "answer": "Fluffy" },
+                                    { "question": "What was your childhood nickname?", "answer": "Oishi" }
+                                  ]
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/auth/forgot-password/question")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s" }
+                                """.formatted(email)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.securityQuestions.length()").value(2));
+
+        // Wrong answer 4 times -> 401, 5th -> 429 (1-hour ban)
+        for (int i = 0; i < 4; i++) {
+            mockMvc.perform(post("/api/auth/forgot-password/verify")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "email": "%s",
+                                      "securityQuestion": "What was the name of your first pet?",
+                                      "securityAnswer": "WrongPet"
+                                    }
+                                    """.formatted(email)))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.error").value("INVALID_SECURITY_ANSWER"));
+        }
+
+        mockMvc.perform(post("/api/auth/forgot-password/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "securityQuestion": "What was the name of your first pet?",
+                                  "securityAnswer": "WrongPet"
+                                }
+                                """.formatted(email)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error").value("TOO_MANY_RESET_ATTEMPTS"));
+
+        // Register a second user and test verify -> 15m one-time token -> reset -> login
+        String email2 = "reset2." + System.nanoTime() + "@campusbook.test";
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "fullName": "Reset User Two",
+                                  "password": "Password123!",
+                                  "securityQuestions": [
+                                    { "question": "What is your favorite book?", "answer": "Clean Code" },
+                                    { "question": "What was your first mobile phone model?", "answer": "Nokia 1100" }
+                                  ]
+                                }
+                                """.formatted(email2)))
+                .andExpect(status().isCreated());
+
+        MvcResult verifyRes = mockMvc.perform(post("/api/auth/forgot-password/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "securityQuestion": "What is your favorite book?",
+                                  "securityAnswer": "  clean code "
+                                }
+                                """.formatted(email2)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expiresInMinutes").value(15))
+                .andReturn();
+
+        String resetToken = objectMapper.readTree(verifyRes.getResponse().getContentAsString())
+                .get("resetToken").asText();
+
+        mockMvc.perform(post("/api/auth/forgot-password/reset")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s", "resetToken": "%s", "newPassword": "UpdatedPass123!" }
+                                """.formatted(email2, resetToken)))
+                .andExpect(status().isNoContent());
+
+        // Reusing the one-time token must fail
+        mockMvc.perform(post("/api/auth/forgot-password/reset")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s", "resetToken": "%s", "newPassword": "AnotherPass123!" }
+                                """.formatted(email2, resetToken)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("INVALID_RESET_TOKEN"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s", "password": "UpdatedPass123!" }
+                                """.formatted(email2)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+    }
 }

@@ -88,4 +88,26 @@ describe('AuthService', () => {
 
     expect(service.currentUser()?.fullName).toBe('Updated Name');
   });
+
+  it('should fetch security questions, verify answer, and reset password', () => {
+    service.getSecurityQuestion({ email: 'user@test.com' }).subscribe((res) => {
+      expect(res.securityQuestions.length).toBe(2);
+    });
+    const qReq = httpMock.expectOne('/api/auth/forgot-password/question');
+    expect(qReq.request.method).toBe('POST');
+    qReq.flush({ email: 'user@test.com', securityQuestions: ['Q1', 'Q2'] });
+
+    service.verifySecurityAnswer({ email: 'user@test.com', securityQuestion: 'Q1', securityAnswer: 'Ans1' }).subscribe((res) => {
+      expect(res.resetToken).toBe('token-123');
+    });
+    const vReq = httpMock.expectOne('/api/auth/forgot-password/verify');
+    expect(vReq.request.method).toBe('POST');
+    vReq.flush({ email: 'user@test.com', resetToken: 'token-123', expiresInMinutes: 15 });
+
+    service.resetPassword({ email: 'user@test.com', resetToken: 'token-123', newPassword: 'NewPass123!' }).subscribe();
+    const rReq = httpMock.expectOne('/api/auth/forgot-password/reset');
+    expect(rReq.request.method).toBe('POST');
+    expect(rReq.request.body).toEqual({ email: 'user@test.com', resetToken: 'token-123', newPassword: 'NewPass123!' });
+    rReq.flush(null);
+  });
 });
