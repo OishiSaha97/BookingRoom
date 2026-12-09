@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -45,13 +45,36 @@ export class RegisterComponent {
   readonly customOption = CUSTOM_QUESTION_VALUE;
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly hidePassword = signal(true);
+  readonly hideConfirmPassword = signal(true);
 
-  readonly form = this.fb.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]],
-    securityQuestions: this.fb.array([this.createQuestionGroup(), this.createQuestionGroup()])
-  });
+  readonly form = this.fb.nonNullable.group(
+    {
+      fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+      password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]],
+      confirmPassword: ['', [Validators.required]],
+      securityQuestions: this.fb.array([this.createQuestionGroup(), this.createQuestionGroup()])
+    },
+    { validators: [RegisterComponent.passwordsMatchValidator] }
+  );
+
+  private static passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password')?.value;
+    const confirmControl = control.get('confirmPassword');
+    if (!confirmControl) {
+      return null;
+    }
+    if (confirmControl.value && password !== confirmControl.value) {
+      confirmControl.setErrors({ ...(confirmControl.errors ?? {}), passwordMismatch: true });
+      return { passwordMismatch: true };
+    }
+    if (confirmControl.hasError('passwordMismatch')) {
+      const { passwordMismatch: _, ...rest } = confirmControl.errors ?? {};
+      confirmControl.setErrors(Object.keys(rest).length ? rest : null);
+    }
+    return null;
+  }
 
   get questionsArray(): FormArray<FormGroup> {
     return this.form.controls.securityQuestions as unknown as FormArray<FormGroup>;

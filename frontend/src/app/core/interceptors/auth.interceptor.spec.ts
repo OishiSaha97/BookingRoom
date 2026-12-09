@@ -84,4 +84,20 @@ describe('authInterceptor', () => {
     expect(authServiceSpy.clearSession).not.toHaveBeenCalled();
     expect(routerSpy.navigate).not.toHaveBeenCalled();
   });
+
+  it('should not redirect on 401 from /api/auth/forgot-password/verify', () => {
+    authServiceSpy.getToken.and.returnValue(null);
+
+    http.post('/api/auth/forgot-password/verify', {}).subscribe({
+      error: () => {
+        // expected
+      }
+    });
+
+    const req = httpMock.expectOne('/api/auth/forgot-password/verify');
+    req.flush({ error: 'INVALID_SECURITY_ANSWER' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(authServiceSpy.clearSession).not.toHaveBeenCalled();
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
+  });
 });

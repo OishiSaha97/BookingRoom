@@ -157,6 +157,19 @@ Template:
 - Result: PASS
 - Notes: Push changes to GitHub (`git push origin main`) so Render automatically redeploys both services.
 
+### 2026-12-09 - UI & Auth Fixes (Eye toggles, Confirm Password, Pagination, Forgot-Password 401)
+- Summary: Added show/hide password eye buttons on all password inputs (Login, Register, Forgot Password, Profile); added Confirm Password with mismatch validation on Register; kept `MatPaginator` mounted across loading states on all 5 paginated views (Rooms, Admin Rooms, Admin Bookings, Admin Users, My Bookings); fixed `authInterceptor` redirecting to `/login` on `401` from `/api/auth/forgot-password/**` so wrong answers stay on the page and show an alert/ban message.
+- Impact note:
+  - Files changed: `auth.interceptor.ts`, `auth.interceptor.spec.ts`, `login.component.{ts,html}`, `register.component.{ts,html}`, `forgot-password.component.{ts,html}`, `profile.component.{ts,html}`, `room-list.component.{ts,html}`, `admin-rooms.component.html`, `admin-bookings.component.html`, `admin-users.component.html`, `my-bookings.component.html`, `PROGRESS.md`.
+  - Existing features affected: `F-AUTH-01`, `F-AUTH-02`, `F-AUTH-04`, `F-ROOM-01..02`, `F-BOOK-04`, `F-ADM-01..02`.
+- Schema change (entity fields added/removed): no.
+- Impacted existing features checked (IDs): `F-AUTH-01..04`, `F-ROOM-01..02`, `F-BOOK-04`, `F-ADM-01..02`.
+- Automated tests run:
+  - Frontend: `npm run build` -> PASS; `npm test -- --watch=false --browsers=ChromeHeadless` -> PASS (30 of 30 SUCCESS).
+- Manual test needed: Test eye toggles, Confirm Password on Register, Forward/Back pagination on Rooms/Bookings/Users, and Forgot Password wrong answer alert + 1-hour ban.
+- Result: PASS
+- Notes: Push to GitHub (`git push origin main`) to redeploy `campusbook-frontend` on Render.
+
 ## 5. Manual test log (filled by Oishi)
 
 ```

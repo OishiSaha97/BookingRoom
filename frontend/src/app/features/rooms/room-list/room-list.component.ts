@@ -93,6 +93,7 @@ export class RoomListComponent implements OnInit, OnDestroy {
 
     this.subs.add(
       this.sortControl.valueChanges.subscribe(() => {
+        this.pageIndex.set(0);
         this.loadRooms();
       })
     );

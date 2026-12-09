@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
@@ -23,6 +24,7 @@ import { ErrorMessageService } from '../../../core/services/error-message.servic
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     MatSnackBarModule
   ],
@@ -38,6 +40,7 @@ export class ForgotPasswordComponent {
 
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly hidePassword = signal(true);
   readonly questions = signal<string[]>([]);
   readonly verifiedEmail = signal<string>('');
   readonly resetToken = signal<string | null>(null);
@@ -74,7 +77,9 @@ export class ForgotPasswordComponent {
           this.verifyForm.controls.securityQuestion.setValue(resp.securityQuestions[0] ?? '');
         },
         error: (err: unknown) => {
-          this.errorMessage.set(this.errorMessageService.getMessage(err, 'Could not load security questions.'));
+          const msg = this.errorMessageService.getMessage(err, 'Could not load security questions.');
+          this.errorMessage.set(msg);
+          this.snackBar.open(msg, 'Close', { duration: 5000 });
         }
       });
   }
@@ -102,7 +107,9 @@ export class ForgotPasswordComponent {
           this.snackBar.open('Verified! Set your new password within 15 minutes.', 'Close', { duration: 4000 });
         },
         error: (err: unknown) => {
-          this.errorMessage.set(this.errorMessageService.getMessage(err, 'Verification failed.'));
+          const msg = this.errorMessageService.getMessage(err, 'Verification failed.');
+          this.errorMessage.set(msg);
+          this.snackBar.open(msg, 'Close', { duration: 5000 });
         }
       });
   }
@@ -129,7 +136,9 @@ export class ForgotPasswordComponent {
           void this.router.navigate(['/login']);
         },
         error: (err: unknown) => {
-          this.errorMessage.set(this.errorMessageService.getMessage(err, 'Password reset failed.'));
+          const msg = this.errorMessageService.getMessage(err, 'Password reset failed.');
+          this.errorMessage.set(msg);
+          this.snackBar.open(msg, 'Close', { duration: 5000 });
         }
       });
   }

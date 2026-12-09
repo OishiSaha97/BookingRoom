@@ -58,10 +58,19 @@
               <mat-label>Current password</mat-label>
               <input
                 matInput
-                type="password"
+                [type]="hideCurrentPassword() ? 'password' : 'text'"
                 formControlName="currentPassword"
                 autocomplete="current-password"
               />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="hideCurrentPassword.set(!hideCurrentPassword())"
+                [attr.aria-label]="hideCurrentPassword() ? 'Show current password' : 'Hide current password'"
+              >
+                <mat-icon>{{ hideCurrentPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
               @if (passwordForm.controls.currentPassword.hasError('required')) {
                 <mat-error>Current password is required</mat-error>
               }
@@ -71,10 +80,19 @@
               <mat-label>New password</mat-label>
               <input
                 matInput
-                type="password"
+                [type]="hideNewPassword() ? 'password' : 'text'"
                 formControlName="newPassword"
                 autocomplete="new-password"
               />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="hideNewPassword.set(!hideNewPassword())"
+                [attr.aria-label]="hideNewPassword() ? 'Show new password' : 'Hide new password'"
+              >
+                <mat-icon>{{ hideNewPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
               <mat-hint>At least 8 characters</mat-hint>
               @if (passwordForm.controls.newPassword.hasError('required')) {
                 <mat-error>New password is required</mat-error>

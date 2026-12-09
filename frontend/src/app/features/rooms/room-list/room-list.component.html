@@ -179,15 +179,16 @@
         </mat-card>
       }
     </div>
-
-    <mat-paginator
-      class="paginator"
-      [length]="totalElements()"
-      [pageSize]="pageSize()"
-      [pageIndex]="pageIndex()"
-      [pageSizeOptions]="[6, 12, 24, 48]"
-      (page)="onPageChange($event)"
-      aria-label="Select page of rooms"
-    ></mat-paginator>
   }
+
+  <mat-paginator
+    class="paginator"
+    [hidden]="loading() || !!errorMessage() || totalElements() === 0"
+    [length]="totalElements()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[6, 12, 24, 48]"
+    (page)="onPageChange($event)"
+    aria-label="Select page of rooms"
+  ></mat-paginator>
 </div>

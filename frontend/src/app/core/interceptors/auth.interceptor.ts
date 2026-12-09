@@ -11,9 +11,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = authService.getToken();
 
   const isApiRequest = req.url.startsWith(environment.apiUrl);
-  const isAuthEndpoint =
-    req.url.startsWith(`${environment.apiUrl}/auth/login`) ||
-    req.url.startsWith(`${environment.apiUrl}/auth/register`);
+  const isAuthEndpoint = req.url.startsWith(`${environment.apiUrl}/auth/`);
 
   const outgoingReq =
     token && isApiRequest && !isAuthEndpoint
