@@ -3,7 +3,8 @@ import { AdminService } from '../../../core/services/admin.service';
 import { PageResponse } from '../../../models/page-response.model';
 import { AdminUser } from '../../../models/user.model';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatTableModule } from '@angular/material/table';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -38,6 +39,7 @@ import { FormsModule } from '@angular/forms';
 export class AdminUsersComponent implements OnInit {
   private readonly admin = inject(AdminService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
 
   readonly users = signal<AdminUser[]>([]);
   readonly loading = signal<boolean>(false);
@@ -69,14 +71,31 @@ export class AdminUsersComponent implements OnInit {
   }
 
   enableDisable(id: string, enabled: boolean): void {
-    this.admin.setUserEnabled(id, enabled).subscribe({
-      next: () => {
-        this.snackBar.open(`User ${enabled ? 'enabled' : 'disabled'}`, 'Close', { duration: 2000 });
-        this.load();
-      },
-      error: () => {
-        this.snackBar.open('Failed to update user', 'Close', { duration: 3000 });
+    const actionLabel = enabled ? 'enable' : 'disable';
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: `${enabled ? 'Enable' : 'Disable'} User`,
+        message: `Are you sure you want to ${actionLabel} this user account?`,
+        confirmText: enabled ? 'Enable' : 'Disable',
+        cancelText: 'Cancel'
       }
+    });
+
+    ref.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) {
+        this.load();
+        return;
+      }
+      this.admin.setUserEnabled(id, enabled).subscribe({
+        next: () => {
+          this.snackBar.open(`User ${enabled ? 'enabled' : 'disabled'}`, 'Close', { duration: 2000 });
+          this.load();
+        },
+        error: () => {
+          this.snackBar.open('Failed to update user', 'Close', { duration: 3000 });
+          this.load();
+        }
+      });
     });
   }
 

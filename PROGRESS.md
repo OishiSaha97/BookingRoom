@@ -170,6 +170,19 @@ Template:
 - Result: PASS
 - Notes: Push to GitHub (`git push origin main`) to redeploy `campusbook-frontend` on Render.
 
+### 2026-12-09 - Full UI/UX Redesign (Student Mobile-First + Admin Sidebar + Dark Mode)
+- Summary: Implemented deep blue/teal theme and dark mode toggle; added Student mobile bottom navigation (`Rooms`, `My Bookings`, `Dashboard`, `Profile`) and Admin sidebar (`Dashboard`, `Approvals`, `Rooms`, `Users`); upgraded Browse Rooms with type chips, bottom-sheet filters (capacity slider + equipment checkboxes), equipment icons, skeleton loaders, and empty states; upgraded Room Detail with 30-day date strip (Sundays disabled), 08:00-20:00 vertical timeline, and Booking bottom sheet with attendees stepper, live duration validation, and next-available-slot suggestion; upgraded Student Dashboard (hero card + status tiles) and My Bookings (`Active bookings: X / 3` progress bar, status tabs, red rejection reason box, 60-min cancel guard with tooltip); upgraded Admin Dashboard clickable Pending card, Reject reason dialog with live 5-char counter, drag-and-drop photo upload, and User enable/disable confirm dialog.
+- Impact note:
+  - Files changed: `styles.scss`, `status-chip.component.ts`, `layout.component.{ts,html,scss}`, `room-list.component.{ts,html,scss}`, `room-filters-sheet.component.ts`, `availability.model.ts`, `room-detail.component.{ts,html,scss}`, `booking-sheet.component.ts`, `dashboard.component.ts`, `my-bookings.component.{ts,html,scss}`, `admin-dashboard.component.{html,scss}`, `admin-bookings.component.ts`, `reject-booking-dialog.component.ts`, `admin.service.ts`, `photo-upload-dialog.component.ts`, `admin-users.component.ts`, `PROGRESS.md`.
+  - Existing features affected: `F-INFRA-01`, `F-ROOM-01..02`, `F-FILE-01`, `F-BOOK-01..05`, `F-DASH-01`, `F-ADM-01..03`.
+- Schema change (entity fields added/removed): no.
+- Impacted existing features checked (IDs): `F-INFRA-01`, `F-ROOM-01..02`, `F-FILE-01`, `F-BOOK-01..05`, `F-DASH-01`, `F-ADM-01..03`.
+- Automated tests run:
+  - Frontend: `npm run build` -> PASS; `npm test -- --watch=false --browsers=ChromeHeadless` -> PASS (30 of 30 SUCCESS).
+- Manual test needed: Test mobile bottom nav, dark mode, room filters bottom sheet, 30-day timeline + booking sheet, My Bookings quota & 60-min cancel tooltip, and Admin sidebar + reject modal + drag-and-drop photo upload.
+- Result: PASS
+- Notes: Push to GitHub (`git push origin main`) to redeploy `campusbook-frontend` on Render.
+
 ## 5. Manual test log (filled by Oishi)
 
 ```

@@ -1,10 +1,14 @@
-export interface AvailabilityResponse {
-  date: string; // ISO date (YYYY-MM-DD)
-  timeSlots: TimeSlot[];
+export interface TimeSlotResponse {
+  startTime: string;
+  endTime: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 }
 
-export interface TimeSlot {
-  start: string; // ISO time
-  end: string;   // ISO time
-  available: boolean;
+export interface AvailabilityResponse {
+  roomId: string;
+  date: string;
+  openingTime: string;
+  closingTime: string;
+  open: boolean;
+  bookedSlots: TimeSlotResponse[];
 }

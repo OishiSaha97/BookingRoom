@@ -35,7 +35,7 @@
     </div>
 
     <div class="content-grid">
-      <!-- Left Column: Details & Photo -->
+      <!-- Room Info -->
       <div class="main-info">
         <mat-card class="room-main-card">
           <div class="hero-image-wrap">
@@ -98,46 +98,71 @@
 
             @if (currentRoom.description) {
               <div class="section-block">
-                <h3>About This Room</h3>
-                <p class="description-text">{{ currentRoom.description }}</p>
+                <h3>Description</h3>
+                <p>{{ currentRoom.description }}</p>
               </div>
             }
           </mat-card-content>
         </mat-card>
       </div>
 
-      <!-- Right Column: Booking Placeholder (Step 3) -->
-      <div class="side-booking">
-        <mat-card class="booking-placeholder-card">
+      <!-- 30-Day Date Strip + Vertical Timeline -->
+      <div class="timeline-column">
+        <mat-card class="timeline-card">
           <mat-card-header>
-            <mat-icon mat-card-avatar color="primary">event_available</mat-icon>
-            <mat-card-title>Reserve this Room</mat-card-title>
-            <mat-card-subtitle>Opening hours: Mon–Sat, 08:00–20:00</mat-card-subtitle>
+            <mat-card-title>Availability & Booking</mat-card-title>
+            <mat-card-subtitle>Select a date (Mon–Sat, next 30 days) and tap a free slot</mat-card-subtitle>
           </mat-card-header>
 
           <mat-card-content>
-            <div class="info-box">
-              <mat-icon>info</mat-icon>
-              <div>
-                <strong>Room Booking System</strong>
-                <p>Availability timeline and reservation booking slot selection will be activated in Step 3.</p>
-              </div>
+            <div class="date-strip" role="tablist" aria-label="Select booking date">
+              @for (item of dateStrip; track item.iso) {
+                <button
+                  type="button"
+                  class="date-pill"
+                  [class.selected]="selectedDate() === item.iso"
+                  [class.sunday]="item.isSunday"
+                  [disabled]="item.isSunday"
+                  (click)="selectDate(item)"
+                >
+                  <span class="day-name">{{ item.dayName }}</span>
+                  <span class="day-num">{{ item.dayNum }}</span>
+                  <span class="day-month">{{ item.month }}</span>
+                </button>
+              }
             </div>
 
-            <div class="spec-summary">
-              <div class="summary-line">
-                <span>Room Type</span>
-                <strong>{{ formatType(currentRoom.type) }}</strong>
+            @if (loadingTimeline()) {
+              <div class="timeline-skeleton">
+                @for (i of [1, 2, 3, 4, 5]; track i) {
+                  <div class="skeleton-box timeline-skel-row"></div>
+                }
               </div>
-              <div class="summary-line">
-                <span>Max Attendees</span>
-                <strong>{{ currentRoom.capacity }}</strong>
+            } @else {
+              <div class="vertical-timeline">
+                @for (block of timelineBlocks(); track block.startHour) {
+                  <button
+                    type="button"
+                    class="slot-row"
+                    [class.slot-booked]="block.booked"
+                    [class.slot-free]="!block.booked"
+                    [disabled]="block.booked || !currentRoom.active"
+                    (click)="openBookingSheet(block)"
+                  >
+                    <span class="slot-time">{{ block.startHour }} – {{ block.endHour }}</span>
+                    <span class="slot-status">
+                      @if (block.booked) {
+                        <mat-icon>lock</mat-icon>
+                        Booked ({{ block.status }})
+                      } @else {
+                        <mat-icon>add_circle_outline</mat-icon>
+                        Available · Tap to book
+                      }
+                    </span>
+                  </button>
+                }
               </div>
-              <div class="summary-line">
-                <span>Confirmation</span>
-                <strong>{{ currentRoom.requiresApproval ? 'Admin Review' : 'Immediate' }}</strong>
-              </div>
-            </div>
+            }
           </mat-card-content>
         </mat-card>
       </div>

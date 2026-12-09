@@ -11,13 +11,26 @@ export class AdminService {
 
   constructor(private http: HttpClient) {}
 
-  getBookings(page = 0, size = 20, sort = 'startTime,desc', status?: string): Observable<PageResponse<AdminBooking>> {
+  getBookings(
+    page = 0,
+    size = 20,
+    sort = 'startTime,desc',
+    status?: string,
+    from?: string,
+    to?: string
+  ): Observable<PageResponse<AdminBooking>> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString())
       .set('sort', sort);
     if (status) {
       params = params.set('status', status);
+    }
+    if (from) {
+      params = params.set('from', from);
+    }
+    if (to) {
+      params = params.set('to', to);
     }
     return this.http.get<PageResponse<AdminBooking>>(`${this.baseUrl}/bookings`, { params });
   }

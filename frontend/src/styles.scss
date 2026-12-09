@@ -1,10 +1,56 @@
+:root {
+  --cb-primary: #0f4c81;
+  --cb-accent: #00796b;
+  --cb-bg: #f4f7fb;
+  --cb-surface: #ffffff;
+  --cb-surface-alt: #f8fafc;
+  --cb-text: #1f2937;
+  --cb-text-muted: #64748b;
+  --cb-border: #e2e8f0;
+  --cb-pending-bg: #fef3c7;
+  --cb-pending-fg: #92400e;
+  --cb-approved-bg: #d1fae5;
+  --cb-approved-fg: #065f46;
+  --cb-rejected-bg: #fee2e2;
+  --cb-rejected-fg: #991b1b;
+  --cb-cancelled-bg: #f1f5f9;
+  --cb-cancelled-fg: #475569;
+}
+
+body.dark-theme {
+  --cb-bg: #0f172a;
+  --cb-surface: #1e293b;
+  --cb-surface-alt: #334155;
+  --cb-text: #f1f5f9;
+  --cb-text-muted: #94a3b8;
+  --cb-border: #334155;
+  --cb-pending-bg: #451a03;
+  --cb-pending-fg: #fcd34d;
+  --cb-approved-bg: #064e3b;
+  --cb-approved-fg: #6ee7b7;
+  --cb-rejected-bg: #450a0a;
+  --cb-rejected-fg: #fca5a5;
+  --cb-cancelled-bg: #1e293b;
+  --cb-cancelled-fg: #cbd5e1;
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
-  background-color: #f5f7fb;
-  color: #1f2937;
+  background-color: var(--cb-bg);
+  color: var(--cb-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body.dark-theme .mat-mdc-card,
+body.dark-theme .mat-mdc-table,
+body.dark-theme .mat-mdc-paginator,
+body.dark-theme .mat-mdc-dialog-surface,
+body.dark-theme .mat-bottom-sheet-container {
+  background-color: var(--cb-surface) !important;
+  color: var(--cb-text) !important;
 }
 
 * {
@@ -12,7 +58,7 @@ body {
 }
 
 .page-container {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 24px 16px;
 }
@@ -36,11 +82,27 @@ body {
 }
 
 .form-error-banner {
-  background-color: #fdecea;
-  color: #b71c1c;
+  background-color: var(--cb-rejected-bg);
+  color: var(--cb-rejected-fg);
   border: 1px solid #f5c6cb;
   border-radius: 6px;
   padding: 12px 14px;
   margin-bottom: 16px;
   font-size: 14px;
+}
+
+.skeleton-box {
+  background: linear-gradient(90deg, var(--cb-border) 25%, var(--cb-surface-alt) 50%, var(--cb-border) 75%);
+  background-size: 200% 100%;
+  animation: cb-shimmer 1.4s infinite linear;
+  border-radius: 8px;
+}
+
+@keyframes cb-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }

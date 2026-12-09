@@ -1,112 +1,91 @@
 <div class="my-bookings-container">
   <header class="page-header">
-    <h1>My Bookings</h1>
-    <p>View and manage your room reservations</p>
+    <div>
+      <h1>My Bookings</h1>
+      <p>Track your room reservations and statuses</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/rooms">
+      <mat-icon>add</mat-icon>
+      Book a Room
+    </a>
   </header>
 
-  <!-- Status Filter -->
-  <mat-card class="filter-card">
-    <mat-card-content>
-      <div class="filter-row">
-        <mat-form-field appearance="outline" class="status-filter">
-          <mat-label>Filter by Status</mat-label>
-          <mat-select [formControl]="statusFilterControl" (selectionChange)="onStatusChange($event.value)">
-            <mat-option value="">All Statuses</mat-option>
-            <mat-option value="PENDING">Pending</mat-option>
-            <mat-option value="APPROVED">Approved</mat-option>
-            <mat-option value="REJECTED">Rejected</mat-option>
-            <mat-option value="CANCELLED">Cancelled</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </mat-card-content>
+  <!-- Active bookings quota progress -->
+  <mat-card class="quota-card">
+    <div class="quota-row">
+      <span>Active future bookings: <strong>{{ activeFutureCount() }} / 3</strong></span>
+      <span class="quota-hint">Max 3 active bookings allowed</span>
+    </div>
+    <mat-progress-bar mode="determinate" [value]="(activeFutureCount() / 3) * 100"></mat-progress-bar>
   </mat-card>
 
+  <!-- Status Tabs -->
+  <mat-tab-group (selectedIndexChange)="onTabChange($event)" class="status-tabs">
+    @for (tab of statusTabs; track tab.value) {
+      <mat-tab [label]="tab.label"></mat-tab>
+    }
+  </mat-tab-group>
+
   @if (loading()) {
-    <div class="loading-state">
-      <mat-spinner diameter="44"></mat-spinner>
-      <p>Loading your bookings...</p>
+    <div class="cards-list">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton-box booking-skel"></div>
+      }
     </div>
   }
 
   @if (!loading() && bookings().length === 0) {
     <div class="empty-state">
-      <mat-icon class="empty-icon">event_busy</mat-icon>
+      <div class="empty-illustration">
+        <mat-icon class="empty-icon">event_busy</mat-icon>
+      </div>
       <h3>No bookings found</h3>
-      <p>{{ statusFilter() ? 'No bookings match the selected status.' : 'You have no bookings yet.' }}</p>
-      <a mat-flat-button color="primary" routerLink="/rooms">
-        <mat-icon>add</mat-icon>
-        Book a Room
-      </a>
+      <p>You don't have any bookings matching this filter yet.</p>
+      <a mat-flat-button color="primary" routerLink="/rooms">Browse Rooms</a>
     </div>
   }
 
   @if (!loading() && bookings().length > 0) {
-    <div class="table-card mat-elevation-z2">
-      <table mat-table [dataSource]="bookings()" class="bookings-table">
-        <ng-container matColumnDef="room">
-          <th mat-header-cell *matHeaderCellDef>Room</th>
-          <td mat-cell *matCellDef="let b">
-            <div class="room-info">
-              <strong>{{ b.roomName }}</strong>
-              <span class="sub-info">{{ b.building }}</span>
+    <div class="cards-list">
+      @for (b of bookings(); track b.id) {
+        <mat-card class="booking-card">
+          <div class="card-top">
+            <div>
+              <h3>{{ b.title }}</h3>
+              <p class="room-sub">{{ b.roomName }} · {{ b.building }}</p>
             </div>
-          </td>
-        </ng-container>
+            <app-status-chip [status]="b.status"></app-status-chip>
+          </div>
 
-        <ng-container matColumnDef="time">
-          <th mat-header-cell *matHeaderCellDef>Date & Time</th>
-          <td mat-cell *matCellDef="let b">
-            <div class="time-info">
-              <span class="date">{{ b.startTime | date:'EEE, MMM d, y' }}</span>
-              <span class="time-range">
-                {{ b.startTime | date:'HH:mm' }} – {{ b.endTime | date:'HH:mm' }}
+          <div class="card-meta">
+            <span><mat-icon>calendar_today</mat-icon> {{ b.startTime | date:'EEE, MMM d, y' }}</span>
+            <span><mat-icon>schedule</mat-icon> {{ b.startTime | date:'HH:mm' }} – {{ b.endTime | date:'HH:mm' }}</span>
+            <span><mat-icon>groups</mat-icon> {{ b.attendees }} attendees</span>
+          </div>
+
+          @if (b.status === 'REJECTED' && b.reviewComment) {
+            <div class="rejection-box" role="note">
+              <strong>Admin reason:</strong> {{ b.reviewComment }}
+            </div>
+          }
+
+          @if (b.status === 'PENDING' || b.status === 'APPROVED') {
+            <div class="card-actions">
+              <span [matTooltip]="cancelTooltip(b)">
+                <button
+                  mat-stroked-button
+                  color="warn"
+                  type="button"
+                  (click)="cancel(b.id)"
+                  [disabled]="!canCancel(b)"
+                >
+                  Cancel Booking
+                </button>
               </span>
             </div>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="title">
-          <th mat-header-cell *matHeaderCellDef>Title</th>
-          <td mat-cell *matCellDef="let b">{{ b.title }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="attendees">
-          <th mat-header-cell *matHeaderCellDef>Attendees</th>
-          <td mat-cell *matCellDef="let b">{{ b.attendees }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>Status</th>
-          <td mat-cell *matCellDef="let b">
-            <span class="status-chip" [class]="getStatusClass(b.status)">
-              {{ formatStatus(b.status) }}
-            </span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Actions</th>
-          <td mat-cell *matCellDef="let b" align="right">
-            <button
-              mat-stroked-button
-              color="warn"
-              type="button"
-              (click)="cancel(b.id)"
-              *ngIf="b.status === 'PENDING' || b.status === 'APPROVED'"
-              [disabled]="loading()"
-            >
-              Cancel
-            </button>
-            @if (!(b.status === 'PENDING' || b.status === 'APPROVED')) {
-              <span class="no-action">—</span>
-            }
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-      </table>
+          }
+        </mat-card>
+      }
     </div>
   }
 

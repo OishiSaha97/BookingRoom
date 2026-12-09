@@ -1,11 +1,10 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatChipsModule } from '@angular/material/chips';
 
 @Component({
   selector: 'app-status-chip',
   standalone: true,
-  imports: [CommonModule, MatChipsModule],
+  imports: [CommonModule],
   template: `
     <span class="status-chip" [ngClass]="getStatusClass()">
       {{ formatStatus() }}
@@ -13,16 +12,18 @@ import { MatChipsModule } from '@angular/material/chips';
   `,
   styles: [`
     .status-chip {
+      display: inline-block;
       padding: 4px 12px;
       border-radius: 16px;
       font-size: 12px;
       font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    .status-pending { background-color: #fbd38d; color: #975a16; }
-    .status-approved { background-color: #68d391; color: #22543d; }
-    .status-rejected { background-color: #fc8181; color: #742a2a; }
-    .status-cancelled { background-color: #cbd5e0; color: #4a5568; }
+    .status-pending { background-color: var(--cb-pending-bg, #fef3c7); color: var(--cb-pending-fg, #92400e); }
+    .status-approved { background-color: var(--cb-approved-bg, #d1fae5); color: var(--cb-approved-fg, #065f46); }
+    .status-rejected { background-color: var(--cb-rejected-bg, #fee2e2); color: var(--cb-rejected-fg, #991b1b); }
+    .status-cancelled { background-color: var(--cb-cancelled-bg, #f1f5f9); color: var(--cb-cancelled-fg, #475569); }
   `]
 })
 export class StatusChipComponent {

@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -18,6 +18,7 @@ import { AdminService } from '../../../core/services/admin.service';
 import { AdminBooking } from '../../../models/admin-booking.model';
 import { PageResponse } from '../../../models/page-response.model';
 import { StatusChipComponent } from '../../../shared/components/status-chip/status-chip.component';
+import { RejectBookingDialogComponent } from './reject-booking-dialog.component';
 
 @Component({
   selector: 'app-admin-bookings',
@@ -46,6 +47,7 @@ import { StatusChipComponent } from '../../../shared/components/status-chip/stat
 export class AdminBookingsComponent implements OnInit {
   private readonly admin = inject(AdminService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
 
   readonly bookings = signal<AdminBooking[]>([]);
   readonly loading = signal<boolean>(false);
@@ -89,7 +91,9 @@ export class AdminBookingsComponent implements OnInit {
     this.loading.set(true);
     this.errorMessage.set(null);
     const status = this.statusControl.value || undefined;
-    this.admin.getBookings(this.pageIndex(), this.pageSize(), 'startTime,desc', status).subscribe({
+    const from = this.formatDateParam(this.fromControl.value);
+    const to = this.formatDateParam(this.toControl.value);
+    this.admin.getBookings(this.pageIndex(), this.pageSize(), 'startTime,desc', status, from, to).subscribe({
       next: (data: PageResponse<AdminBooking>) => {
         this.bookings.set(data.content);
         this.totalElements.set(data.totalElements);
@@ -102,6 +106,14 @@ export class AdminBookingsComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  private formatDateParam(date: Date | null): string | undefined {
+    if (!date) return undefined;
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
   }
 
   approve(bookingId: string): void {
@@ -120,22 +132,21 @@ export class AdminBookingsComponent implements OnInit {
   }
 
   reject(booking: AdminBooking): void {
-    const comment = prompt('Rejection comment (min 5 chars):');
-    if (!comment || comment.trim().length < 5) {
-      this.snackBar.open('Comment must be at least 5 characters', 'Close', { duration: 2500 });
-      return;
-    }
-    this.setActionLoading(booking.id, true);
-    this.admin.rejectBooking(booking.id, comment.trim()).subscribe({
-      next: () => {
-        this.setActionLoading(booking.id, false);
-        this.snackBar.open('Booking rejected', 'Close', { duration: 2000 });
-        this.load();
-      },
-      error: () => {
-        this.setActionLoading(booking.id, false);
-        this.snackBar.open('Reject failed', 'Close', { duration: 3000 });
-      }
+    const ref = this.dialog.open(RejectBookingDialogComponent, { width: '440px' });
+    ref.afterClosed().subscribe((comment: string | null) => {
+      if (!comment) return;
+      this.setActionLoading(booking.id, true);
+      this.admin.rejectBooking(booking.id, comment).subscribe({
+        next: () => {
+          this.setActionLoading(booking.id, false);
+          this.snackBar.open('Booking rejected', 'Close', { duration: 2000 });
+          this.load();
+        },
+        error: () => {
+          this.setActionLoading(booking.id, false);
+          this.snackBar.open('Reject failed', 'Close', { duration: 3000 });
+        }
+      });
     });
   }
 

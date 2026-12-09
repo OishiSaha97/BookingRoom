@@ -1,95 +1,65 @@
 <div class="rooms-container">
   <header class="page-header">
-    <div class="header-titles">
-      <h1>Campus Rooms</h1>
-      <p>Find and explore available lecture halls, laboratories, and study rooms</p>
+    <div>
+      <h1>Browse Rooms</h1>
+      <p>Find a free room and book your time slot</p>
     </div>
     @if (authService.isAdmin()) {
-      <a mat-flat-button color="primary" routerLink="/admin/rooms">
+      <a mat-stroked-button color="primary" routerLink="/admin/rooms">
         <mat-icon>settings</mat-icon>
         Manage Rooms
       </a>
     }
   </header>
 
-  <!-- Filters & Search Toolbar -->
-  <mat-card class="filter-card">
-    <mat-card-content>
-      <div class="filter-grid">
-        <mat-form-field appearance="outline" class="search-field">
-          <mat-label>Search rooms or buildings</mat-label>
-          <input
-            matInput
-            placeholder="e.g. Science, Lab, 101"
-            [formControl]="searchControl"
-          />
-          <mat-icon matPrefix>search</mat-icon>
-          @if (searchControl.value) {
-            <button mat-icon-button matSuffix (click)="searchControl.setValue('')" aria-label="Clear search">
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-        </mat-form-field>
+  <!-- Search & Filters Bar -->
+  <div class="search-bar-row">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search room name or building</mat-label>
+      <input matInput placeholder="e.g. Room 101 or Science Hall" [formControl]="searchControl" />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Room Type</mat-label>
-          <mat-select [formControl]="typeControl">
-            <mat-option value="">All Types</mat-option>
-            <mat-option value="LECTURE_ROOM">Lecture Room</mat-option>
-            <mat-option value="LAB">Lab</mat-option>
-            <mat-option value="MEETING_ROOM">Meeting Room</mat-option>
-            <mat-option value="STUDY_ROOM">Study Room</mat-option>
-          </mat-select>
-        </mat-form-field>
+    <button mat-stroked-button color="primary" type="button" class="filters-btn" (click)="openFiltersSheet()">
+      <mat-icon>tune</mat-icon>
+      Filters
+      @if (minCapacity() > 0 || equipmentList().length > 0) {
+        <span class="filter-dot" aria-label="Active filters"></span>
+      }
+    </button>
+  </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Min Capacity</mat-label>
-          <input
-            matInput
-            type="number"
-            min="1"
-            max="500"
-            placeholder="e.g. 20"
-            [formControl]="minCapacityControl"
-          />
-        </mat-form-field>
+  <!-- Horizontal Type Chips -->
+  <div class="type-chips-row" role="group" aria-label="Filter by room type">
+    @for (chip of typeChips; track chip.value) {
+      <button
+        type="button"
+        class="type-chip"
+        [class.selected]="selectedType() === chip.value"
+        (click)="selectType(chip.value)"
+      >
+        <mat-icon>{{ chip.icon }}</mat-icon>
+        <span>{{ chip.label }}</span>
+      </button>
+    }
+    @if (hasActiveFilters()) {
+      <button mat-button type="button" color="warn" (click)="resetFilters()">Clear</button>
+    }
+  </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Equipment</mat-label>
-          <input
-            matInput
-            placeholder="e.g. Projector"
-            [formControl]="equipmentControl"
-          />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Sort By</mat-label>
-          <mat-select [formControl]="sortControl">
-            <mat-option value="name,asc">Name (A → Z)</mat-option>
-            <mat-option value="name,desc">Name (Z → A)</mat-option>
-            <mat-option value="capacity,desc">Capacity (High → Low)</mat-option>
-            <mat-option value="capacity,asc">Capacity (Low → High)</mat-option>
-            <mat-option value="building,asc">Building (A → Z)</mat-option>
-            <mat-option value="floor,asc">Floor (Low → High)</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      <div class="filter-actions">
-        <button mat-stroked-button type="button" (click)="resetFilters()">
-          <mat-icon>restart_alt</mat-icon>
-          Reset Filters
-        </button>
-      </div>
-    </mat-card-content>
-  </mat-card>
-
-  <!-- Loading Indicator -->
+  <!-- Skeleton Loader -->
   @if (loading()) {
-    <div class="loading-state">
-      <mat-spinner diameter="44"></mat-spinner>
-      <p>Loading rooms...</p>
+    <div class="room-grid" aria-label="Loading rooms">
+      @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+        <mat-card class="room-card skeleton-card">
+          <div class="skeleton-box skeleton-img"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-box skeleton-line-lg"></div>
+            <div class="skeleton-box skeleton-line-sm"></div>
+            <div class="skeleton-box skeleton-line-md"></div>
+          </div>
+        </mat-card>
+      }
     </div>
   }
 
@@ -105,11 +75,13 @@
   <!-- Empty State -->
   @if (!loading() && !errorMessage() && rooms().length === 0) {
     <div class="empty-state">
-      <mat-icon class="empty-icon">meeting_room</mat-icon>
+      <div class="empty-illustration">
+        <mat-icon class="empty-icon">meeting_room</mat-icon>
+      </div>
       <h3>No rooms found</h3>
-      <p>Try adjusting your search criteria or clear active filters.</p>
-      <button mat-stroked-button color="primary" (click)="resetFilters()">
-        Clear All Filters
+      <p>Try adjusting your search or filter settings to see available rooms.</p>
+      <button mat-flat-button color="primary" type="button" (click)="resetFilters()">
+        Reset Filters
       </button>
     </div>
   }
@@ -118,62 +90,43 @@
   @if (!loading() && !errorMessage() && rooms().length > 0) {
     <div class="room-grid">
       @for (room of rooms(); track room.id) {
-        <mat-card class="room-card" [routerLink]="['/rooms', room.id]">
-          <div class="card-image-wrap">
+        <mat-card class="room-card">
+          <div class="room-photo-wrap">
             @if (room.hasPhoto && room.photoUrl) {
-              <img [src]="room.photoUrl" [alt]="room.name" class="room-thumb" loading="lazy" />
+              <img [src]="room.photoUrl" [alt]="room.name" class="room-photo" loading="lazy" />
             } @else {
-              <div class="placeholder-thumb">
+              <div class="room-photo-placeholder">
                 <mat-icon>{{ getTypeIcon(room.type) }}</mat-icon>
-                <span>{{ formatType(room.type) }}</span>
               </div>
             }
             <span class="type-badge">{{ formatType(room.type) }}</span>
           </div>
 
-          <mat-card-header>
-            <mat-card-title>{{ room.name }}</mat-card-title>
-            <mat-card-subtitle>
-              <mat-icon class="sub-icon">location_on</mat-icon>
-              {{ room.building }}{{ room.floor ? ', Floor ' + room.floor : '' }}
-            </mat-card-subtitle>
-          </mat-card-header>
+          <mat-card-content class="room-card-body">
+            <h2 class="room-title">{{ room.name }}</h2>
+            <p class="room-building">
+              <mat-icon>location_on</mat-icon>
+              {{ room.building }}{{ room.floor ? ' · Floor ' + room.floor : '' }}
+            </p>
 
-          <mat-card-content class="card-body">
-            <div class="meta-row">
-              <span class="meta-item">
+            <div class="room-meta-row">
+              <span class="capacity-pill">
                 <mat-icon>groups</mat-icon>
-                <span>Capacity: <strong>{{ room.capacity }}</strong></span>
+                {{ room.capacity }} seats
               </span>
-              @if (room.requiresApproval) {
-                <span class="approval-badge" title="Booking requests require admin approval">
-                  <mat-icon>verified</mat-icon>
-                  Needs Approval
-                </span>
-              } @else {
-                <span class="instant-badge" title="Bookings are approved immediately">
-                  <mat-icon>bolt</mat-icon>
-                  Instant Book
-                </span>
-              }
-            </div>
 
-            @if (room.equipment) {
-              <div class="equipment-row">
-                <mat-icon class="eq-icon">build_circle</mat-icon>
-                <span class="eq-text">{{ room.equipment }}</span>
+              <div class="equipment-icons">
+                @for (eq of getEquipmentItems(room.equipment); track eq) {
+                  <mat-icon [matTooltip]="eq" class="eq-icon">{{ getEquipmentIcon(eq) }}</mat-icon>
+                }
               </div>
-            }
-
-            @if (room.description) {
-              <p class="description-text">{{ room.description }}</p>
-            }
+            </div>
           </mat-card-content>
 
           <mat-card-actions align="end">
-            <a mat-button color="primary" [routerLink]="['/rooms', room.id]">
-              View Details
-              <mat-icon>chevron_right</mat-icon>
+            <a mat-flat-button color="primary" [routerLink]="['/rooms', room.id]">
+              <mat-icon>event_available</mat-icon>
+              Book
             </a>
           </mat-card-actions>
         </mat-card>

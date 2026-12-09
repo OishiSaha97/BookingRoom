@@ -1,11 +1,16 @@
 .my-bookings-container {
-  padding: 24px;
-  max-width: 1100px;
+  padding: 20px 16px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
 .page-header {
-  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
 
   h1 {
     margin: 0 0 4px;
@@ -13,24 +18,123 @@
 
   p {
     margin: 0;
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--cb-text-muted);
   }
 }
 
-.filter-card {
+.quota-card {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+}
+
+.quota-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.quota-hint {
+  font-size: 12px;
+  color: var(--cb-text-muted);
+}
+
+.status-tabs {
   margin-bottom: 16px;
 }
 
-.loading-state,
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking-card {
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+
+  h3 {
+    margin: 0 0 4px;
+  }
+
+  .room-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--cb-text-muted);
+  }
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--cb-text-muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.rejection-box {
+  background: var(--cb-rejected-bg);
+  color: var(--cb-rejected-fg);
+  border-left: 4px solid #ef4444;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.booking-skel {
+  height: 120px;
+}
+
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 16px;
+  padding: 48px 16px;
   text-align: center;
   gap: 12px;
 }
 
-.bookings-table {
-  width: 100%;
+.empty-illustration {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--cb-surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  color: var(--cb-primary);
 }

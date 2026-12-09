@@ -1,21 +1,41 @@
-<mat-toolbar color="primary" class="app-toolbar">
-  <a class="brand" routerLink="/dashboard">
+<mat-toolbar class="app-toolbar">
+  @if (authService.isAuthenticated() && authService.isAdmin()) {
+    <button
+      mat-icon-button
+      type="button"
+      class="sidebar-toggle"
+      (click)="toggleAdminSidebar()"
+      aria-label="Toggle admin sidebar"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+
+  <a class="brand" [routerLink]="authService.isAdmin() ? '/admin/dashboard' : '/rooms'">
     <mat-icon aria-hidden="true">meeting_room</mat-icon>
     <span>CampusBook</span>
   </a>
 
-  @if (authService.isAuthenticated()) {
-    <nav class="nav-links desktop-only" aria-label="Main navigation">
+  @if (authService.isAuthenticated() && !authService.isAdmin()) {
+    <nav class="nav-links desktop-only" aria-label="Student navigation">
       <a mat-button routerLink="/rooms" routerLinkActive="active-link">Rooms</a>
-      @if (authService.isAdmin()) {
-        <a mat-button routerLink="/admin/rooms" routerLinkActive="active-link">Manage Rooms</a>
-      }
+      <a mat-button routerLink="/my-bookings" routerLinkActive="active-link">My Bookings</a>
       <a mat-button routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
       <a mat-button routerLink="/profile" routerLinkActive="active-link">Profile</a>
     </nav>
   }
 
   <span class="spacer"></span>
+
+  <button
+    mat-icon-button
+    type="button"
+    (click)="toggleDarkMode()"
+    [matTooltip]="darkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+    aria-label="Toggle dark mode"
+  >
+    <mat-icon>{{ darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
 
   @if (authService.isAuthenticated()) {
     <div class="user-actions desktop-only">
@@ -34,28 +54,14 @@
       class="mobile-only"
       type="button"
       [matMenuTriggerFor]="mobileMenu"
-      aria-label="Open navigation menu"
+      aria-label="Account menu"
     >
-      <mat-icon>menu</mat-icon>
+      <mat-icon>more_vert</mat-icon>
     </button>
     <mat-menu #mobileMenu="matMenu">
-      <a mat-menu-item routerLink="/rooms">
-        <mat-icon>meeting_room</mat-icon>
-        <span>Rooms</span>
-      </a>
-      @if (authService.isAdmin()) {
-        <a mat-menu-item routerLink="/admin/rooms">
-          <mat-icon>settings</mat-icon>
-          <span>Manage Rooms</span>
-        </a>
-      }
-      <a mat-menu-item routerLink="/dashboard">
-        <mat-icon>dashboard</mat-icon>
-        <span>Dashboard</span>
-      </a>
       <a mat-menu-item routerLink="/profile">
         <mat-icon>person</mat-icon>
-        <span>Profile ({{ authService.currentUser()?.fullName }})</span>
+        <span>{{ authService.currentUser()?.fullName }}</span>
       </a>
       <button mat-menu-item type="button" (click)="logout()">
         <mat-icon>logout</mat-icon>
@@ -70,6 +76,78 @@
   }
 </mat-toolbar>
 
-<main>
-  <router-outlet />
-</main>
+@if (authService.isAuthenticated() && authService.isAdmin()) {
+  <mat-sidenav-container class="admin-shell">
+    <mat-sidenav
+      mode="side"
+      [opened]="adminSidebarOpen()"
+      class="admin-sidenav"
+      aria-label="Admin sidebar"
+    >
+      <mat-nav-list>
+        <div class="sidenav-section-label">Admin</div>
+        <a mat-list-item routerLink="/admin/dashboard" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>analytics</mat-icon>
+          <span matListItemTitle>Dashboard</span>
+        </a>
+        <a mat-list-item routerLink="/admin/bookings" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>fact_check</mat-icon>
+          <span matListItemTitle>Approvals</span>
+        </a>
+        <a mat-list-item routerLink="/admin/rooms" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>meeting_room</mat-icon>
+          <span matListItemTitle>Rooms</span>
+        </a>
+        <a mat-list-item routerLink="/admin/users" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>group</mat-icon>
+          <span matListItemTitle>Users</span>
+        </a>
+
+        <div class="sidenav-section-label">Member View</div>
+        <a mat-list-item routerLink="/rooms" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>search</mat-icon>
+          <span matListItemTitle>Browse Rooms</span>
+        </a>
+        <a mat-list-item routerLink="/my-bookings" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>event_note</mat-icon>
+          <span matListItemTitle>My Bookings</span>
+        </a>
+        <a mat-list-item routerLink="/profile" routerLinkActive="sidenav-active">
+          <mat-icon matListItemIcon>person</mat-icon>
+          <span matListItemTitle>Profile</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="admin-content">
+      <main>
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+} @else {
+  <main [class.has-bottom-nav]="authService.isAuthenticated() && !authService.isAdmin()">
+    <router-outlet />
+  </main>
+
+  @if (authService.isAuthenticated() && !authService.isAdmin()) {
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <a routerLink="/rooms" routerLinkActive="bottom-active" class="bottom-nav-item">
+        <mat-icon>meeting_room</mat-icon>
+        <span>Rooms</span>
+      </a>
+      <a routerLink="/my-bookings" routerLinkActive="bottom-active" class="bottom-nav-item">
+        <mat-icon>event_note</mat-icon>
+        <span>My Bookings</span>
+      </a>
+      <a routerLink="/dashboard" routerLinkActive="bottom-active" class="bottom-nav-item">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/profile" routerLinkActive="bottom-active" class="bottom-nav-item">
+        <mat-icon>person</mat-icon>
+        <span>Profile</span>
+      </a>
+    </nav>
+  }
+}

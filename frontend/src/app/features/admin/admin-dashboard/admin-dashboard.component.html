@@ -13,8 +13,8 @@
 
   @if (!loading() && stats(); as s) {
     <div class="stats-grid">
-      <mat-card class="stat-card">
-        <mat-icon class="stat-icon">pending_actions</mat-icon>
+      <mat-card class="stat-card clickable-card" routerLink="/admin/bookings" tabindex="0" role="link">
+        <mat-icon class="stat-icon pending-icon">pending_actions</mat-icon>
         <div class="stat-content">
           <span class="stat-label">Pending Requests</span>
           <strong class="stat-value">{{ s.pendingBookings }}</strong>

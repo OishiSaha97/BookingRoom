@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { MyBookingsComponent } from './my-bookings.component';
 import { BookingService } from '../../../core/services/booking.service';
@@ -16,7 +17,7 @@ describe('MyBookingsComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [MyBookingsComponent, NoopAnimationsModule],
-      providers: [{ provide: BookingService, useValue: bookingServiceSpy }]
+      providers: [provideRouter([]), { provide: BookingService, useValue: bookingServiceSpy }]
     });
 
     const fixture = TestBed.createComponent(MyBookingsComponent);

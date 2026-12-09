@@ -28,7 +28,14 @@ export interface PhotoUploadDialogData {
           (change)="onFileSelected($event)"
         />
 
-        <div class="preview-area" (click)="fileInput.click()">
+        <div
+          class="preview-area"
+          [class.dragging]="isDragging()"
+          (click)="fileInput.click()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
+        >
           @if (previewUrl()) {
             <img [src]="previewUrl()" alt="Selected image preview" class="preview-img" />
           } @else if (data.room.hasPhoto && data.room.photoUrl) {
@@ -36,7 +43,7 @@ export interface PhotoUploadDialogData {
           } @else {
             <div class="empty-upload">
               <mat-icon>add_photo_alternate</mat-icon>
-              <span>Click to select image file (PNG, JPG, WEBP, max 2 MB)</span>
+              <span>Drag &amp; drop or click to select image (PNG, JPG, WEBP, max 2 MB)</span>
             </div>
           }
         </div>
@@ -128,12 +135,33 @@ export class PhotoUploadDialogComponent {
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly validationError = signal<string | null>(null);
+  readonly isDragging = signal<boolean>(false);
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(true);
+  }
+
+  onDragLeave(): void {
+    this.isDragging.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragging.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.handleFile(file);
+    }
+  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
+    this.handleFile(input.files[0]);
+  }
 
-    const file = input.files[0];
+  private handleFile(file: File): void {
     const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
 
     if (!allowedTypes.includes(file.type)) {
